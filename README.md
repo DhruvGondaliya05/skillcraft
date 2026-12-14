@@ -157,14 +157,3 @@ skillcraft/
 | **Demo Learner** | `demo@skillcraft.com` | `Demo@123` | Active track + floating Demo Sandbox toolbar |
 | **Administrator** | `admin@skillcraft.com` | `Admin@123` | Anonymized enrollment trends & platform metrics |
 
----
-
-## Development Team
-
-Developed as a 5th Semester Diploma Computer Engineering Minor Project (**DI05000341**) at **Tapi Diploma Engineering College, Surat** (Group ID: `647_07_24_G04`), under the guidance of **Mrs. Shivani T. Patel**.
-
-- **Dhruv Gondaliya** (`246470307029`)
-- **Pranshu Gajera** (`246470307026`)
-- **Vansh Ghelani** (`246470307028`)
-- **Jaivik Katrodiya** (`246470307040`)
-
