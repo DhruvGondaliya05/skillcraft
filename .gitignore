@@ -1,0 +1,28 @@
+# Environment & Local Secrets
+.env
+.env.*
+!.env.example
+includes/config.local.php
+
+# Local Dev Scratch & Backups
+scratch/
+assets/css/style.css.backup-*
+*.backup*
+*.tmp
+*.log
+
+# Excluded Documentation & Project Fair Poster Assets
+PROJECT_DOCUMENTATION.md
+poster_a3.html
+p_1.png
+p_2.png
+p_3.png
+banner_assets/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+

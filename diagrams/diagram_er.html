@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figure 4.2 - Entity-Relationship (E-R) Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .screenshot-tip {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .diagram-wrapper {
+      width: 1260px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px -5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.06);
+      padding: 36px 40px;
+    }
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .diagram-title h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .diagram-title p {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+    .caption-box {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-weight: 700;
+      color: #334155;
+      font-size: 14px;
+    }
+    .legend-er {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screenshot-tip">
+    <span><strong>Ready for Final Screenshot:</strong> Open full screen (press <strong>F11</strong>), then press <strong>Win + Shift + S</strong> and capture the diagram below for Figure 4.2.</span>
+  </div>
+
+  <div class="diagram-wrapper">
+    <div class="diagram-header">
+      <div class="diagram-title">
+        <h1>Figure 4.2: Entity-Relationship (E-R) Diagram</h1>
+        <p>Personal Skill Development Platform (SkillCraft) &bull; Classic Academic Chen E-R Notation</p>
+      </div>
+      <span class="badge">Chen E-R Model</span>
+    </div>
+
+    <!-- Classic Academic Chen's E-R Diagram (Entities: Rectangles, Relationships: Diamonds, Attributes: Ovals with PKs Underlined) -->
+    <svg width="1180" height="880" viewBox="0 0 1180 880" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="er-shadow" x="-3%" y="-3%" width="106%" height="110%" filterUnits="userSpaceOnUse">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.06"/>
+        </filter>
+      </defs>
+
+      <!-- ========================================== -->
+      <!-- CONNECTOR LINES & RELATIONSHIPS            -->
+      <!-- ========================================== -->
+
+      <!-- Attribute Lines for USER (Center: 250, 160) -->
+      <line x1="210" y1="130" x2="145" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="250" y1="130" x2="250" y2="70" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="290" y1="130" x2="355" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="175" y1="145" x2="130" y2="138" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="175" y1="175" x2="138" y2="190" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- Attribute Lines for SKILL (Center: 930, 160) -->
+      <line x1="890" y1="130" x2="825" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="930" y1="130" x2="930" y2="70" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="970" y1="130" x2="1035" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="1005" y1="145" x2="1047" y2="138" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="1005" y1="175" x2="1045" y2="190" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- USER to DIAGNOSTIC TEST (Assesses) to SKILL (M:N) -->
+      <line x1="325" y1="160" x2="520" y2="160" stroke="#334155" stroke-width="2"/>
+      <line x1="660" y1="160" x2="855" y2="160" stroke="#334155" stroke-width="2"/>
+      <!-- Relational attribute skill_gap on Assesses -->
+      <line x1="590" y1="125" x2="590" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- USER to GENERATES to ROADMAP (1:N) -->
+      <line x1="210" y1="190" x2="210" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="210" y1="295" x2="340" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="470" y1="295" x2="550" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="550" y1="295" x2="550" y2="360" stroke="#334155" stroke-width="2"/>
+
+      <!-- SKILL to DEFINES to ROADMAP (1:N) -->
+      <line x1="900" y1="190" x2="900" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="900" y1="295" x2="840" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="710" y1="295" x2="630" y2="295" stroke="#334155" stroke-width="2"/>
+      <line x1="630" y1="295" x2="630" y2="360" stroke="#334155" stroke-width="2"/>
+
+      <!-- USER to EARNS to CERTIFICATE (1:N) (Secondary / Completion Credential Path) -->
+      <path d="M 270 190 L 270 230 L 960 230 L 960 375" stroke="#059669" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+      <line x1="960" y1="445" x2="960" y2="570" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>
+
+      <!-- Attribute Lines for ROADMAP (Center: 590, 390) -->
+      <line x1="510" y1="375" x2="450" y2="375" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="670" y1="375" x2="738" y2="375" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="550" y1="420" x2="535" y2="455" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="630" y1="420" x2="645" y2="455" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- ROADMAP to CONTAINS to MILESTONE (1:N) -->
+      <line x1="510" y1="415" x2="390" y2="500" stroke="#334155" stroke-width="2"/>
+      <line x1="330" y1="530" x2="280" y2="570" stroke="#334155" stroke-width="2"/>
+
+      <!-- Attribute Lines for MILESTONE (Center: 240, 600) -->
+      <line x1="160" y1="575" x2="147" y2="535" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="160" y1="595" x2="122" y2="588" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="160" y1="615" x2="120" y2="642" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="160" y1="625" x2="150" y2="700" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- MILESTONE to EVALUATES to QUIZ (1:1) -->
+      <line x1="240" y1="630" x2="240" y2="680" stroke="#334155" stroke-width="2"/>
+      <line x1="240" y1="740" x2="240" y2="785" stroke="#334155" stroke-width="2"/>
+
+      <!-- Attribute Lines for QUIZ (Center: 240, 813) -->
+      <line x1="165" y1="813" x2="135" y2="813" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="315" y1="813" x2="328" y2="813" stroke="#94a3b8" stroke-width="1.5"/>
+
+      <!-- ROADMAP to AWARDS to CERTIFICATE (1:1) -->
+      <line x1="670" y1="415" x2="790" y2="500" stroke="#334155" stroke-width="2"/>
+      <line x1="850" y1="530" x2="900" y2="570" stroke="#334155" stroke-width="2"/>
+
+      <!-- Attribute Lines for CERTIFICATE (Center: 930, 600) -->
+      <line x1="870" y1="630" x2="845" y2="658" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="940" y1="630" x2="948" y2="675" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="1005" y1="630" x2="1040" y2="660" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="1015" y1="600" x2="1040" y2="600" stroke="#94a3b8" stroke-width="1.5"/>
+
+
+      <!-- ========================================== -->
+      <!-- CARDINALITY BADGES (White Masked Badges)   -->
+      <!-- ========================================== -->
+
+      <!-- Assesses: M:N -->
+      <g>
+        <rect x="350" y="151" width="22" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+        <text x="361" y="164" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">M</text>
+      </g>
+      <g>
+        <rect x="808" y="151" width="22" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+        <text x="819" y="164" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Generates: 1:N -->
+      <g>
+        <rect x="199" y="231" width="22" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+        <text x="210" y="244" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="539" y="325" width="22" height="18" rx="4" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+        <text x="550" y="338" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Defines: 1:N -->
+      <g>
+        <rect x="889" y="231" width="22" height="18" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+        <text x="900" y="244" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#6d28d9" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="619" y="325" width="22" height="18" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1"/>
+        <text x="630" y="338" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#6d28d9" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Contains: 1:N -->
+      <g>
+        <rect x="465" y="426" width="22" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="476" y="439" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="295" y="538" width="30" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+        <text x="310" y="551" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#334155" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Evaluates: 1:1 -->
+      <g>
+        <rect x="229" y="646" width="22" height="18" rx="4" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+        <text x="240" y="659" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#be123c" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="229" y="753" width="22" height="18" rx="4" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+        <text x="240" y="766" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#be123c" text-anchor="middle">1</text>
+      </g>
+
+      <!-- Awards: 1:1 -->
+      <g>
+        <rect x="695" y="426" width="22" height="18" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+        <text x="706" y="439" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="857" y="538" width="22" height="18" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+        <text x="868" y="551" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">1</text>
+      </g>
+
+      <!-- Earns: 1:N (Green Dashed) -->
+      <g>
+        <rect x="259" y="203" width="22" height="18" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+        <text x="270" y="216" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">1</text>
+      </g>
+      <g>
+        <rect x="949" y="503" width="22" height="18" rx="4" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+        <text x="960" y="516" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#047857" text-anchor="middle">N</text>
+      </g>
+
+
+      <!-- ========================================== -->
+      <!-- ENTITY RECTANGLES                          -->
+      <!-- ========================================== -->
+
+      <!-- Entity 1: USER -->
+      <g filter="url(#er-shadow)">
+        <rect x="175" y="130" width="150" height="60" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="250" y="166" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">USER</text>
+      </g>
+
+      <!-- Entity 2: SKILL -->
+      <g filter="url(#er-shadow)">
+        <rect x="855" y="130" width="150" height="60" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="930" y="166" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">SKILL</text>
+      </g>
+
+      <!-- Entity 3: ROADMAP -->
+      <g filter="url(#er-shadow)">
+        <rect x="510" y="360" width="160" height="60" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="590" y="396" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">ROADMAP</text>
+      </g>
+
+      <!-- Entity 4: MILESTONE -->
+      <g filter="url(#er-shadow)">
+        <rect x="160" y="570" width="160" height="60" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="240" y="606" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">MILESTONE</text>
+      </g>
+
+      <!-- Entity 5: QUIZ -->
+      <g filter="url(#er-shadow)">
+        <rect x="165" y="785" width="150" height="56" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="240" y="820" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">QUIZ</text>
+      </g>
+
+      <!-- Entity 6: CERTIFICATE -->
+      <g filter="url(#er-shadow)">
+        <rect x="845" y="570" width="170" height="60" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <text x="930" y="606" font-family="Inter, sans-serif" font-size="15" font-weight="800" fill="#0f172a" text-anchor="middle">CERTIFICATE</text>
+      </g>
+
+
+      <!-- ========================================== -->
+      <!-- RELATIONSHIP DIAMONDS                      -->
+      <!-- ========================================== -->
+
+      <!-- Rel 1: Diagnostic Assessment (between USER and SKILL) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="590,125 660,160 590,195 520,160" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <text x="590" y="164" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#92400e" text-anchor="middle">Assesses</text>
+      </g>
+
+      <!-- Rel 2: Generates (between USER and ROADMAP) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="405,265 470,295 405,325 340,295" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="405" y="299" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">Generates</text>
+      </g>
+
+      <!-- Rel 3: Defines (between SKILL and ROADMAP) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="775,265 840,295 775,325 710,295" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="775" y="299" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#5b21b6" text-anchor="middle">Defines</text>
+      </g>
+
+      <!-- Rel 4: Contains (between ROADMAP and MILESTONE) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="360,485 420,515 360,545 300,515" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+        <text x="360" y="519" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">Contains</text>
+      </g>
+
+      <!-- Rel 5: Evaluates (between MILESTONE and QUIZ) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="240,680 300,710 240,740 180,710" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+        <text x="240" y="714" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#9f1239" text-anchor="middle">Evaluates</text>
+      </g>
+
+      <!-- Rel 6: Awards (between ROADMAP and CERTIFICATE) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="820,485 880,515 820,545 760,515" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="820" y="519" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">Awards</text>
+      </g>
+
+      <!-- Rel 7: Earns (between USER and CERTIFICATE) -->
+      <g filter="url(#er-shadow)">
+        <polygon points="960,375 1020,410 960,445 900,410" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="960" y="414" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#065f46" text-anchor="middle">Earns</text>
+      </g>
+
+
+      <!-- ========================================== -->
+      <!-- ATTRIBUTE OVALS (Primary Keys Underlined)  -->
+      <!-- ========================================== -->
+
+      <!-- USER Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- user_id (PK Underlined) -->
+        <ellipse cx="115" cy="60" rx="55" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="115" y="64" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">user_id</text>
+
+        <ellipse cx="250" cy="50" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="250" y="54" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">name</text>
+
+        <ellipse cx="385" cy="60" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="385" y="64" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">email</text>
+
+        <ellipse cx="85" cy="135" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="85" y="139" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">role</text>
+
+        <ellipse cx="85" cy="195" rx="55" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="85" y="199" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">password</text>
+      </g>
+
+      <!-- Relational Attribute: skill_gap on Assesses -->
+      <g filter="url(#er-shadow)">
+        <ellipse cx="590" cy="60" rx="60" ry="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="590" y="64" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">skill_gap</text>
+      </g>
+
+      <!-- SKILL Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- skill_id (PK Underlined) -->
+        <ellipse cx="795" cy="60" rx="55" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="795" y="64" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">skill_id</text>
+
+        <ellipse cx="930" cy="50" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="930" y="54" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">title</text>
+
+        <ellipse cx="1065" cy="60" rx="50" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1065" y="64" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">category</text>
+
+        <ellipse cx="1095" cy="135" rx="48" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1095" y="139" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">difficulty</text>
+
+        <ellipse cx="1095" cy="195" rx="52" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1095" y="199" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">description</text>
+      </g>
+
+      <!-- ROADMAP Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- roadmap_id (PK Underlined) -->
+        <ellipse cx="390" cy="375" rx="60" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="390" y="379" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">roadmap_id</text>
+
+        <ellipse cx="790" cy="375" rx="52" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="790" y="379" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">overview</text>
+
+        <ellipse cx="535" cy="475" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="535" y="479" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">title</text>
+
+        <ellipse cx="645" cy="475" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="645" y="479" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">status</text>
+      </g>
+
+      <!-- MILESTONE Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- milestone_id (PK Underlined) -->
+        <ellipse cx="85" cy="525" rx="62" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="85" y="529" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">milestone_id</text>
+
+        <ellipse cx="70" cy="585" rx="52" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="70" y="589" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">stage_num</text>
+
+        <ellipse cx="75" cy="645" rx="45" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="75" y="649" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">title</text>
+
+        <ellipse cx="95" cy="705" rx="58" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="95" y="709" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">is_completed</text>
+      </g>
+
+      <!-- QUIZ Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- quiz_id (PK Underlined) -->
+        <ellipse cx="85" cy="813" rx="50" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="85" y="817" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">quiz_id</text>
+
+        <ellipse cx="390" cy="813" rx="62" ry="22" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="390" y="817" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">passing_score</text>
+      </g>
+
+      <!-- CERTIFICATE Attributes -->
+      <g filter="url(#er-shadow)">
+        <!-- certificate_id (PK Underlined) -->
+        <ellipse cx="830" cy="680" rx="65" ry="22" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="830" y="684" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="#1e40af" text-anchor="middle" text-decoration="underline">certificate_id</text>
+
+        <ellipse cx="950" cy="695" rx="58" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="950" y="699" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">credential_hash</text>
+
+        <ellipse cx="1065" cy="675" rx="46" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1065" y="679" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#334155" text-anchor="middle">score</text>
+
+        <ellipse cx="1090" cy="600" rx="50" ry="20" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="1090" y="604" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">issue_date</text>
+      </g>
+
+    </svg>
+
+    <!-- Legend explaining ER elements -->
+    <div class="legend-er">
+      <div class="legend-item">
+        <svg width="22" height="14"><rect width="22" height="14" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/></svg>
+        <span>Entity (Rectangle)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="20" height="14"><polygon points="10,0 20,7 10,14 0,7" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/></svg>
+        <span>Relationship (Diamond)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="24" height="14"><ellipse cx="12" cy="7" rx="11" ry="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/></svg>
+        <span>Attribute (Oval)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="24" height="14"><ellipse cx="12" cy="7" rx="11" ry="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/></svg>
+        <span style="text-decoration: underline;">Primary Key (Underlined)</span>
+      </div>
+      <div class="legend-item">
+        <svg width="30" height="14"><line x1="0" y1="7" x2="30" y2="7" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        <span>Secondary Credential Path</span>
+      </div>
+    </div>
+
+    <div class="caption-box">
+      Figure 4.2: Entity-Relationship (E-R) Diagram (Chen's Notation)
+    </div>
+  </div>
+
+</body>
+</html>

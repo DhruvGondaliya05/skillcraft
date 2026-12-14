@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gantt Chart - Personal Skill Development Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .screenshot-tip {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    /* Container sized generously for high-res screenshot */
+    .gantt-wrapper {
+      width: 1280px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.09), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      padding: 38px 44px;
+      overflow: hidden;
+    }
+
+    /* Header styling */
+    .gantt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+
+    .gantt-title h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .gantt-title p {
+      font-size: 15px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 12px;
+    }
+
+    .badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-primary {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .badge-success {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .badge-dark {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    /* Gantt Table Grid */
+    .gantt-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    /* Header row */
+    .gantt-table thead th {
+      background: #f8fafc;
+      padding: 15px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #334155;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 2px solid #cbd5e1;
+      text-align: center;
+    }
+
+    /* Compact 260px column gives 1020px to the 12 weeks */
+    .gantt-table thead th.phase-col-header {
+      width: 260px;
+      text-align: left;
+      padding-left: 18px;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .week-col-header {
+      width: calc((100% - 260px) / 12);
+      border-left: 1px dashed #e2e8f0;
+      color: #0f172a !important;
+      font-size: 14px !important;
+    }
+
+    /* Table body rows with comfortable vertical space */
+    .gantt-table tbody tr {
+      transition: background 0.15s ease;
+    }
+
+    .gantt-table tbody tr:nth-child(even) {
+      background-color: #fafbfd;
+    }
+
+    .gantt-table tbody td {
+      padding: 16px 8px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Phase cell with 2 lines */
+    .phase-cell {
+      padding-left: 18px !important;
+      padding-right: 14px !important;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .phase-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+      display: block;
+    }
+
+    /* Timeline cell */
+    .timeline-cell {
+      padding: 10px 0 !important;
+      border-left: 1px dashed #e2e8f0;
+    }
+
+    /* Bar container */
+    .bar-container {
+      position: relative;
+      height: 48px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Thicker, more prominent timeline bars */
+    .gantt-bar {
+      position: absolute;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.08);
+      z-index: 2;
+    }
+
+    /* Color variations for each phase */
+    .bar-p1 {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: 1px solid #1e40af;
+    }
+    .badge-p1 { background: #dbeafe; color: #1e40af; }
+
+    .bar-p2 {
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      border: 1px solid #075985;
+    }
+    .badge-p2 { background: #e0f2fe; color: #0369a1; }
+
+    .bar-p3 {
+      background: linear-gradient(135deg, #6366f1, #4338ca);
+      border: 1px solid #3730a3;
+    }
+    .badge-p3 { background: #e0e7ff; color: #3730a3; }
+
+    .bar-p4 {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border: 1px solid #5b21b6;
+    }
+    .badge-p4 { background: #ede9fe; color: #5b21b6; }
+
+    .bar-p5 {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border: 1px solid #92400e;
+    }
+    .badge-p5 { background: #fef3c7; color: #92400e; }
+
+    .bar-p6 {
+      background: linear-gradient(135deg, #10b981, #047857);
+      border: 1px solid #065f46;
+    }
+    .badge-p6 { background: #d1fae5; color: #065f46; }
+
+    .bar-p7 {
+      background: linear-gradient(135deg, #06b6d4, #0e7490);
+      border: 1px solid #155e75;
+    }
+    .badge-p7 { background: #cffafe; color: #155e75; }
+
+    /* Footer / Legend */
+    .gantt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+
+    .legend-items {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .legend-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .footer-note {
+      font-weight: 700;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screenshot-tip">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="16" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    </svg>
+    <span><strong>Ready for Screenshot:</strong> Open full screen (press <strong>F11</strong>), then press <strong>Win + Shift + S</strong> and capture the white box below.</span>
+  </div>
+
+  <!-- MAIN GANTT CONTAINER TO SCREENSHOT -->
+  <div class="gantt-wrapper" id="ganttCaptureArea">
+    
+    <!-- Header -->
+    <div class="gantt-header">
+      <div class="gantt-title">
+        <h1>Project Development Plan & Schedule (Gantt Chart)</h1>
+        <p>Personal Skill Development Platform (SkillCraft) &bull; Tapi Diploma Engineering College</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-dark">12-Week Timeline</span>
+        <span class="badge badge-primary">Group: 647_07_24_G04</span>
+        <span class="badge badge-success">&#10003; 100% Completed</span>
+      </div>
+    </div>
+
+    <!-- Gantt Chart Table -->
+    <table class="gantt-table">
+      <thead>
+        <tr>
+          <th class="phase-col-header">Phase / Task Name</th>
+          <th class="week-col-header">W1</th>
+          <th class="week-col-header">W2</th>
+          <th class="week-col-header">W3</th>
+          <th class="week-col-header">W4</th>
+          <th class="week-col-header">W5</th>
+          <th class="week-col-header">W6</th>
+          <th class="week-col-header">W7</th>
+          <th class="week-col-header">W8</th>
+          <th class="week-col-header">W9</th>
+          <th class="week-col-header">W10</th>
+          <th class="week-col-header">W11</th>
+          <th class="week-col-header">W12</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- Row 1: Phase 1 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p1">Phase 1</span>
+            <span class="phase-title">Problem Definition &<br>Literature Survey</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W1 to W2 (2 columns out of 12) -->
+              <div class="gantt-bar bar-p1" style="left: calc((100% / 12) * 0 + 6px); width: calc((100% / 12) * 2 - 12px);">
+                Weeks 1–2
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 2: Phase 2 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p2">Phase 2</span>
+            <span class="phase-title">Requirement Analysis &<br>Project Planning</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W3 to W4 -->
+              <div class="gantt-bar bar-p2" style="left: calc((100% / 12) * 2 + 6px); width: calc((100% / 12) * 2 - 12px);">
+                Weeks 3–4
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 3: Phase 3 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p3">Phase 3</span>
+            <span class="phase-title">System Design &<br>Database Architecture</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W5 to W6 -->
+              <div class="gantt-bar bar-p3" style="left: calc((100% / 12) * 4 + 6px); width: calc((100% / 12) * 2 - 12px);">
+                Weeks 5–6
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 4: Phase 4 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p4">Phase 4</span>
+            <span class="phase-title">Core Module &<br>Authentication Setup</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W7 to W8 -->
+              <div class="gantt-bar bar-p4" style="left: calc((100% / 12) * 6 + 6px); width: calc((100% / 12) * 2 - 12px);">
+                Weeks 7–8
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 5: Phase 5 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p5">Phase 5</span>
+            <span class="phase-title">AI Roadmap Integration &<br>Curriculum Engine</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W9 to W10 -->
+              <div class="gantt-bar bar-p5" style="left: calc((100% / 12) * 8 + 6px); width: calc((100% / 12) * 2 - 12px);">
+                Weeks 9–10
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 6: Phase 6 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p6">Phase 6</span>
+            <span class="phase-title">Assessment Gates &<br>Certificate Verification</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W11 -->
+              <div class="gantt-bar bar-p6" style="left: calc((100% / 12) * 10 + 6px); width: calc((100% / 12) * 1 - 12px);">
+                Week 11
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Row 7: Phase 7 -->
+        <tr>
+          <td class="phase-cell">
+            <span class="phase-badge badge-p7">Phase 7</span>
+            <span class="phase-title">Testing, Bug Fixing &<br>Final Report Preparation</span>
+          </td>
+          <td class="timeline-cell" colspan="12">
+            <div class="bar-container">
+              <!-- Spans W12 -->
+              <div class="gantt-bar bar-p7" style="left: calc((100% / 12) * 11 + 6px); width: calc((100% / 12) * 1 - 12px);">
+                Week 12
+              </div>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+    <!-- Footer Legend -->
+    <div class="gantt-footer">
+      <div class="legend-items">
+        <span style="font-weight: 700; color: #0f172a;">Schedule Legend:</span>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #1d4ed8;"></div>
+          <span>Phases 1–4: Foundation & Core</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #b45309;"></div>
+          <span>Phase 5: AI Engine</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #047857;"></div>
+          <span>Phase 6: Gating & Verification</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box" style="background: #0e7490;"></div>
+          <span>Phase 7: Testing & Report</span>
+        </div>
+      </div>
+      <div class="footer-note">
+        Total Project Timeline: 12 Weeks (Semester V)
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

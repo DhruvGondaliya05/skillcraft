@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figure 4.1 - System Workflow / Flowchart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .screenshot-tip {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .diagram-wrapper {
+      width: 1120px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px -5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.06);
+      padding: 38px 44px;
+    }
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+    }
+    .diagram-title h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .diagram-title p {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+    .caption-box {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-weight: 700;
+      color: #334155;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screenshot-tip">
+    <span><strong>Ready for Screenshot:</strong> Open full screen (press <strong>F11</strong>), then press <strong>Win + Shift + S</strong> to capture the diagram card below for Figure 4.1.</span>
+  </div>
+
+  <div class="diagram-wrapper">
+    <div class="diagram-header">
+      <div class="diagram-title">
+        <h1>Figure 4.1: System Workflow / Flowchart</h1>
+        <p>Personal Skill Development Platform (SkillCraft) &bull; End-to-End System Execution Flow</p>
+      </div>
+      <span class="badge">Architecture Diagram</span>
+    </div>
+
+    <!-- Vector Flowchart -->
+    <svg width="1020" height="780" viewBox="0 0 1020 780" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 5 L 0 9 z" fill="#475569"/>
+        </marker>
+        <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a"/>
+        </marker>
+        <marker id="arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+        <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Step 1: Start -->
+      <rect x="390" y="10" width="220" height="46" rx="23" fill="#1e293b" filter="url(#shadow)"/>
+      <text x="500" y="38" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">Start (User Enters)</text>
+
+      <line x1="500" y1="56" x2="500" y2="86" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 2: Login / Register -->
+      <rect x="360" y="86" width="280" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="117" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1e40af" text-anchor="middle">1. User Login / Registration</text>
+
+      <line x1="500" y1="138" x2="500" y2="168" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 3: Browse & Select Skill -->
+      <rect x="350" y="168" width="300" height="52" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="199" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">2. Select Skill from Library (50 Skills)</text>
+
+      <line x1="500" y1="220" x2="500" y2="250" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 4: Diagnostic Assessment -->
+      <polygon points="340,250 660,250 630,304 310,304" fill="#fef3c7" stroke="#d97706" stroke-width="2" filter="url(#shadow)"/>
+      <text x="485" y="282" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#92400e" text-anchor="middle">3. Attempt 10-Question Diagnostic Test</text>
+
+      <line x1="485" y1="304" x2="500" y2="334" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 5: Gemini AI Synthesis -->
+      <rect x="340" y="334" width="320" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="356" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#5b21b6" text-anchor="middle">4. Calculate Skill Gap Index &amp;</text>
+      <text x="500" y="375" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#6d28d9" text-anchor="middle">Prompt Google Gemini AI Engine</text>
+
+      <line x1="500" y1="386" x2="500" y2="416" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 6: 4-Stage Roadmap Generated (Enlarged to 330px so text fits with plenty of space) -->
+      <rect x="335" y="416" width="330" height="52" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="447" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#065f46" text-anchor="middle">5. Generate 4-Stage Learning Roadmap</text>
+
+      <line x1="500" y1="468" x2="500" y2="496" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 7: Milestone Study & Quiz -->
+      <rect x="350" y="496" width="300" height="52" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="527" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">6. Study Milestone &amp; Take Quiz</text>
+
+      <line x1="500" y1="548" x2="500" y2="576" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+      <!-- Step 8: Decision Diamond (Pass Quiz >= 70%) -->
+      <polygon points="500,576 625,626 500,676 375,626" fill="#fff1f2" stroke="#e11d48" stroke-width="2.5" filter="url(#shadow)"/>
+      <text x="500" y="622" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#9f1239" text-anchor="middle">Milestone Score</text>
+      <text x="500" y="639" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#9f1239" text-anchor="middle">&ge; 70% ?</text>
+
+      <!-- Decision NO Loop back (Rerouted clearly without overlapping text) -->
+      <line x1="375" y1="626" x2="190" y2="626" stroke="#dc2626" stroke-width="2.5"/>
+      <line x1="190" y1="626" x2="190" y2="522" stroke="#dc2626" stroke-width="2.5"/>
+      <line x1="190" y1="522" x2="340" y2="522" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+      
+      <!-- Badges on loop line -->
+      <rect x="235" y="612" width="100" height="26" rx="6" fill="#fee2e2" stroke="#fca5a5"/>
+      <text x="285" y="629" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="middle">No (&lt; 70%)</text>
+
+      <rect x="135" y="555" width="130" height="34" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+      <text x="200" y="571" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">Review Learning</text>
+      <text x="200" y="584" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">Content &amp; Retry</text>
+
+      <!-- Decision YES -> Next Milestones / Capstone -->
+      <line x1="500" y1="676" x2="500" y2="706" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+      <rect x="510" y="680" width="115" height="24" rx="6" fill="#dcfce7" stroke="#86efac"/>
+      <text x="567" y="696" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#15803d" text-anchor="middle">Yes (&ge; 70%) Pass</text>
+
+      <!-- Final Capstone & Verification -->
+      <rect x="330" y="706" width="340" height="54" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" filter="url(#shadow)"/>
+      <text x="500" y="728" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1e40af" text-anchor="middle">7. Clear 4 Milestones &rarr; Capstone Exam</text>
+      <text x="500" y="747" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2563eb" text-anchor="middle">&rarr; Generate Certificate &amp; Public Verify</text>
+
+      <!-- End Node -->
+      <line x1="670" y1="733" x2="745" y2="733" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow)"/>
+      <rect x="745" y="711" width="190" height="44" rx="22" fill="#1e293b" filter="url(#shadow)"/>
+      <text x="840" y="738" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">End (Certified)</text>
+    </svg>
+
+    <div class="caption-box">
+      Figure 4.1: System Workflow / Flowchart
+    </div>
+  </div>
+
+</body>
+</html>

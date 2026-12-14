@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figure 4.4 - Class Diagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .screenshot-tip {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      color: #0369a1;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .diagram-wrapper {
+      width: 1240px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px -5px rgba(0,0,0,0.09), 0 0 0 1px rgba(0,0,0,0.06);
+      padding: 38px 44px;
+    }
+    .diagram-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+    }
+    .diagram-title h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .diagram-title p {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+    .caption-box {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-weight: 700;
+      color: #334155;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screenshot-tip">
+    <span><strong>Ready for Screenshot:</strong> Open full screen (press <strong>F11</strong>), then press <strong>Win + Shift + S</strong> and capture the diagram below for Figure 4.4.</span>
+  </div>
+
+  <div class="diagram-wrapper">
+    <div class="diagram-header">
+      <div class="diagram-title">
+        <h1>Figure 4.4: Class Diagram</h1>
+        <p>Personal Skill Development Platform (SkillCraft) &bull; Object-Oriented Backend Class Structure</p>
+      </div>
+      <span class="badge">UML Structure</span>
+    </div>
+
+    <!-- Vector Class Diagram -->
+    <svg width="1150" height="740" viewBox="0 0 1150 740" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="diamond" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="12" markerHeight="8" orient="auto-start-reverse">
+          <polygon points="0,5 8,1 16,5 8,9" fill="#1e293b"/>
+        </marker>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <polyline points="1,2 7,5 1,8" stroke="#475569" stroke-width="2" fill="none"/>
+        </marker>
+        <filter id="cls-shadow" x="-3%" y="-3%" width="106%" height="110%" filterUnits="userSpaceOnUse">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Connections -->
+      <!-- User to DiagnosticAssessment -->
+      <line x1="330" y1="120" x2="450" y2="120" stroke="#475569" stroke-width="1.8"/>
+      <text x="390" y="112" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">1 .. *</text>
+
+      <!-- User to Roadmap -->
+      <line x1="225" y1="230" x2="225" y2="300" stroke="#475569" stroke-width="1.8"/>
+      <text x="240" y="265" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#2563eb">1 .. *</text>
+
+      <!-- Skill to DiagnosticAssessment -->
+      <line x1="600" y1="230" x2="600" y2="300" stroke="#475569" stroke-width="1.8"/>
+
+      <!-- Roadmap to Milestone (Composition) -->
+      <line x1="225" y1="490" x2="225" y2="550" stroke="#1e293b" stroke-width="2" marker-start="url(#diamond)"/>
+      <text x="240" y="525" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#2563eb">1 .. 4</text>
+
+      <!-- Milestone to Quiz -->
+      <line x1="340" y1="630" x2="460" y2="630" stroke="#475569" stroke-width="1.8"/>
+      <text x="400" y="622" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">1 .. 1</text>
+
+      <!-- Roadmap to Certificate -->
+      <line x1="340" y1="390" x2="800" y2="390" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <text x="570" y="380" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#059669" text-anchor="middle">&laquo;unlocks on completion&raquo;</text>
+
+      <!-- Class 1: User -->
+      <g transform="translate(110, 30)" filter="url(#cls-shadow)">
+        <rect width="230" height="200" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="230" height="34" rx="8" fill="#1e293b"/>
+        <rect y="26" width="230" height="8" fill="#1e293b"/>
+        <text x="115" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">User</text>
+        <line x1="0" y1="112" x2="230" y2="112" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- user_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- full_name: string</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- email: string</text>
+        <text x="12" y="106" font-family="Inter, sans-serif" font-size="11" fill="#334155">- role: string</text>
+        <text x="12" y="132" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ register(): bool</text>
+        <text x="12" y="150" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ login(): bool</text>
+        <text x="12" y="168" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ logout(): void</text>
+        <text x="12" y="186" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ updateProfile(): bool</text>
+      </g>
+
+      <!-- Class 2: DiagnosticAssessment -->
+      <g transform="translate(450, 30)" filter="url(#cls-shadow)">
+        <rect width="250" height="200" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="250" height="34" rx="8" fill="#d97706"/>
+        <rect y="26" width="250" height="8" fill="#d97706"/>
+        <text x="125" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">DiagnosticAssessment</text>
+        <line x1="0" y1="112" x2="250" y2="112" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- assessment_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- user_id: int</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- skill_id: int</text>
+        <text x="12" y="106" font-family="Inter, sans-serif" font-size="11" fill="#334155">- score: float</text>
+        <text x="12" y="132" font-family="Inter, sans-serif" font-size="11" fill="#b45309">+ loadQuestions(): array</text>
+        <text x="12" y="150" font-family="Inter, sans-serif" font-size="11" fill="#b45309">+ calculateScore(): float</text>
+        <text x="12" y="168" font-family="Inter, sans-serif" font-size="11" fill="#b45309">+ evaluateSkillGap(): float</text>
+        <text x="12" y="186" font-family="Inter, sans-serif" font-size="11" fill="#b45309">+ saveResults(): bool</text>
+      </g>
+
+      <!-- Class 3: Skill -->
+      <g transform="translate(470, 300)" filter="url(#cls-shadow)">
+        <rect width="230" height="190" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="230" height="34" rx="8" fill="#4f46e5"/>
+        <rect y="26" width="230" height="8" fill="#4f46e5"/>
+        <text x="115" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Skill</text>
+        <line x1="0" y1="102" x2="230" y2="102" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- skill_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- title: string</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- category: string</text>
+        <text x="12" y="122" font-family="Inter, sans-serif" font-size="11" fill="#4338ca">+ getAllSkills(): array</text>
+        <text x="12" y="140" font-family="Inter, sans-serif" font-size="11" fill="#4338ca">+ getSkillById(id): object</text>
+        <text x="12" y="158" font-family="Inter, sans-serif" font-size="11" fill="#4338ca">+ getQuestions(): array</text>
+        <text x="12" y="176" font-family="Inter, sans-serif" font-size="11" fill="#4338ca">+ filterCategory(): array</text>
+      </g>
+
+      <!-- Class 4: Roadmap -->
+      <g transform="translate(110, 300)" filter="url(#cls-shadow)">
+        <rect width="230" height="190" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="230" height="34" rx="8" fill="#2563eb"/>
+        <rect y="26" width="230" height="8" fill="#2563eb"/>
+        <text x="115" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Roadmap</text>
+        <line x1="0" y1="102" x2="230" y2="102" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- roadmap_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- user_id: int</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- status: string</text>
+        <text x="12" y="122" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ generateFromAI(): json</text>
+        <text x="12" y="140" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ getMilestones(): array</text>
+        <text x="12" y="158" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ getProgress(): float</text>
+        <text x="12" y="176" font-family="Inter, sans-serif" font-size="11" fill="#1e40af">+ downloadStudyGuide(): pdf</text>
+      </g>
+
+      <!-- Class 5: Milestone -->
+      <g transform="translate(110, 550)" filter="url(#cls-shadow)">
+        <rect width="230" height="170" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="230" height="34" rx="8" fill="#7c3aed"/>
+        <rect y="26" width="230" height="8" fill="#7c3aed"/>
+        <text x="115" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Milestone</text>
+        <line x1="0" y1="102" x2="230" y2="102" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- milestone_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- stage_number: int</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- is_locked: bool</text>
+        <text x="12" y="122" font-family="Inter, sans-serif" font-size="11" fill="#6d28d9">+ getResources(): array</text>
+        <text x="12" y="140" font-family="Inter, sans-serif" font-size="11" fill="#6d28d9">+ unlockNext(): void</text>
+        <text x="12" y="158" font-family="Inter, sans-serif" font-size="11" fill="#6d28d9">+ markCompleted(): bool</text>
+      </g>
+
+      <!-- Class 6: Quiz -->
+      <g transform="translate(460, 550)" filter="url(#cls-shadow)">
+        <rect width="250" height="170" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="250" height="34" rx="8" fill="#e11d48"/>
+        <rect y="26" width="250" height="8" fill="#e11d48"/>
+        <text x="125" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Quiz</text>
+        <line x1="0" y1="92" x2="250" y2="92" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- quiz_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- passing_score: int = 70</text>
+        <text x="12" y="112" font-family="Inter, sans-serif" font-size="11" fill="#9f1239">+ getQuestions(): array</text>
+        <text x="12" y="130" font-family="Inter, sans-serif" font-size="11" fill="#9f1239">+ gradeSubmission(ans): int</text>
+        <text x="12" y="148" font-family="Inter, sans-serif" font-size="11" fill="#9f1239">+ verifyPassEligibility(): bool</text>
+      </g>
+
+      <!-- Class 7: Certificate -->
+      <g transform="translate(800, 300)" filter="url(#cls-shadow)">
+        <rect width="240" height="190" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect width="240" height="34" rx="8" fill="#059669"/>
+        <rect y="26" width="240" height="8" fill="#059669"/>
+        <text x="120" y="22" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Certificate</text>
+        <line x1="0" y1="102" x2="240" y2="102" stroke="#e2e8f0" stroke-width="1.5"/>
+        <text x="12" y="52" font-family="Inter, sans-serif" font-size="11" fill="#334155">- certificate_id: int</text>
+        <text x="12" y="70" font-family="Inter, sans-serif" font-size="11" fill="#334155">- credential_hash: string</text>
+        <text x="12" y="88" font-family="Inter, sans-serif" font-size="11" fill="#334155">- issue_date: date</text>
+        <text x="12" y="122" font-family="Inter, sans-serif" font-size="11" fill="#065f46">+ generateCertificate(): bool</text>
+        <text x="12" y="140" font-family="Inter, sans-serif" font-size="11" fill="#065f46">+ verifyHash(hash): object</text>
+        <text x="12" y="158" font-family="Inter, sans-serif" font-size="11" fill="#065f46">+ renderPublicBadge(): html</text>
+        <text x="12" y="176" font-family="Inter, sans-serif" font-size="11" fill="#065f46">+ printCertificate(): void</text>
+      </g>
+
+    </svg>
+
+    <div class="caption-box">
+      Figure 4.4: Class Diagram
+    </div>
+  </div>
+
+</body>
+</html>
