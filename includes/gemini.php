@@ -36,9 +36,10 @@ if (!function_exists('extractYoutubeId')) {
  * @param string $userLevel Starting level ('Beginner', 'Intermediate', 'Advanced')
  * @param int $skillId Database ID of the skill
  * @param PDO|null $pdo Active database connection
+ * @param string $includedSkills Optional comma-separated prerequisite/included sub-skills
  * @return array Structured roadmap data with source ('ai_generated' or 'template_fallback')
  */
-function generateAiRoadmap($skillName, $categoryName, $userLevel, $skillId = null, $pdo = null) {
+function generateAiRoadmap($skillName, $categoryName, $userLevel, $skillId = null, $pdo = null, $includedSkills = '') {
     if (!$pdo) {
         $pdo = getDbConnection();
     }
@@ -51,9 +52,15 @@ function generateAiRoadmap($skillName, $categoryName, $userLevel, $skillId = nul
         return getFallbackRoadmap($skillName, $categoryName, $userLevel, $skillId, $pdo);
     }
 
+    // Include prerequisite/sub-skill guidance when available (e.g. Python inside AI & ML)
+    $includedInstruction = '';
+    if (trim($includedSkills) !== '') {
+        $includedInstruction = "\nIMPORTANT INCLUDED SUB-SKILLS: Ensure this 4-stage roadmap explicitly covers these topics in logical order (starting with prerequisites in Milestone 1): {$includedSkills}.\n";
+    }
+
     // Step 2: Build the structured prompt for Gemini requesting 4-5 real resources with >= 2 YouTube videos
     $prompt = "You are an expert curriculum designer and technical mentor for an academic learning platform.
-Create a structured 4-milestone learning roadmap for a student learning '{$skillName}' (Category: '{$categoryName}') starting at '{$userLevel}' level.
+Create a structured 4-milestone learning roadmap for a student learning '{$skillName}' (Category: '{$categoryName}') starting at '{$userLevel}' level.{$includedInstruction}
 
 Strict Output Requirements:
 1. Return ONLY a valid JSON object. Do not include markdown code fences (no ```json or ```).
@@ -178,6 +185,17 @@ Strict Output Requirements:
         return getFallbackRoadmap($skillName, $categoryName, $userLevel, $skillId, $pdo);
     }
 
+    // For our 5 verified trending tracks, replace AI-guessed URLs with our live-checked
+    // YouTube videos and official docs so learners never hit a dead link.
+    foreach ($roadmapData['milestones'] as $idx => &$ms) {
+        $stageNum = (int)($ms['sequence_no'] ?? ($idx + 1));
+        $verified = getVerifiedTrendingResources($skillName, $stageNum);
+        if (!empty($verified)) {
+            $ms['resources'] = $verified;
+        }
+    }
+    unset($ms);
+
     // Success! Ensure required top-level fields exist
     $roadmapData['title'] = $roadmapData['title'] ?? ($skillName . ' Mastery Roadmap');
     $roadmapData['overview'] = $roadmapData['overview'] ?? ("Step-by-step personalized learning roadmap for {$skillName} at {$userLevel} level.");
@@ -185,6 +203,173 @@ Strict Output Requirements:
     $roadmapData['source'] = 'ai_generated';
 
     return $roadmapData;
+}
+
+/**
+ * Returns 100% live-verified YouTube videos and official docs for the 5 Trending Skills.
+ * Every link below was checked via YouTube oEmbed / HTTP 200 verification.
+ * Returns null if the skill is not one of the 5 verified trending tracks.
+ */
+function getVerifiedTrendingResources($skillName, $stage) {
+    $clean = strtolower($skillName);
+    $stage = max(1, min(4, (int)$stage));
+
+    // 1. AI & Machine Learning (Stage 1 starts with Python for AI)
+    if (strpos($clean, 'ai & machine') !== false || strpos($clean, 'machine learning') !== false) {
+        $stages = [
+            1 => [
+                ['title' => 'freeCodeCamp: Learn Python - Full Course for Beginners', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=rfscVS0vtbw', 'description' => 'Build Python fundamentals (variables, loops, functions) needed for AI & data work.'],
+                ['title' => 'freeCodeCamp: Python for Data Science - Course for Beginners', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=LHBE6Q9XlzI', 'description' => 'Beginner-friendly transition from Python basics into Pandas, NumPy, and Matplotlib.'],
+                ['title' => 'Official Python 3 Tutorial', 'resource_type' => 'documentation', 'url' => 'https://docs.python.org/3/tutorial/', 'description' => 'Official Python language guide covering syntax, modules, and core data structures.'],
+                ['title' => 'Kaggle Learn: Intro to Machine Learning', 'resource_type' => 'article', 'url' => 'https://www.kaggle.com/learn/intro-to-machine-learning', 'description' => 'Hands-on micro-course introducing ML concepts and your first prediction model.']
+            ],
+            2 => [
+                ['title' => 'freeCodeCamp: Python NumPy Tutorial for Beginners', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=QUT1VHiLmmI', 'description' => 'Master fast multi-dimensional arrays, indexing, and vectorized math operations.'],
+                ['title' => 'Keith Galli: Complete Python Pandas Data Science Tutorial', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=vmEHCJofslg', 'description' => 'Read CSV/Excel files, filter rows, group metrics, and clean real datasets with Pandas.'],
+                ['title' => 'NumPy Official Docs: Absolute Beginners Guide', 'resource_type' => 'documentation', 'url' => 'https://numpy.org/doc/stable/user/absolute_beginners.html', 'description' => 'Official reference explaining array creation, reshaping, and numerical operations.'],
+                ['title' => 'Pandas Official Getting Started Tutorials', 'resource_type' => 'article', 'url' => 'https://pandas.pydata.org/docs/getting_started/intro_tutorials/index.html', 'description' => 'Step-by-step official guides for tabular data manipulation and summary statistics.']
+            ],
+            3 => [
+                ['title' => 'Programming with Mosh: Python Machine Learning Tutorial', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=7eh4d6sabA0', 'description' => 'Walkthrough of building, training, and measuring a decision-tree ML model in Python.'],
+                ['title' => 'freeCodeCamp: Scikit-Learn Course - ML in Python', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=pqNCD_5r0IU', 'description' => 'Core supervised and unsupervised algorithms, train-test splits, and evaluation metrics.'],
+                ['title' => 'freeCodeCamp: Machine Learning for Everybody', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=i_LwzRVP7bg', 'description' => 'Intuitive visual breakdown of classification, regression, and model evaluation.'],
+                ['title' => 'Scikit-Learn Official Getting Started Guide', 'resource_type' => 'documentation', 'url' => 'https://scikit-learn.org/stable/getting_started.html', 'description' => 'Official guide covering estimators, preprocessing pipelines, and model validation.']
+            ],
+            4 => [
+                ['title' => '3Blue1Brown: But What Is a Neural Network?', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=aircAruvnKk', 'description' => 'Crystal-clear visual intuition of layers, weights, biases, and neural activations.'],
+                ['title' => '3Blue1Brown: Gradient Descent, How Neural Networks Learn', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=IHZwWFHWa-w', 'description' => 'Visual guide to cost functions and optimization during neural network training.'],
+                ['title' => 'PyTorch Official Tutorials: Basics Introduction', 'resource_type' => 'documentation', 'url' => 'https://pytorch.org/tutorials/beginner/basics/intro.html', 'description' => 'Official walkthrough of tensors, datasets, neural layers, and training loops.'],
+                ['title' => 'TensorFlow Official Quickstart for Beginners', 'resource_type' => 'article', 'url' => 'https://www.tensorflow.org/tutorials/quickstart/beginner', 'description' => 'Hands-on beginner tutorial building and evaluating an image classifier in Keras.']
+            ]
+        ];
+        return $stages[$stage];
+    }
+
+    // 2. Prompt Engineering & AI Workflows
+    if (strpos($clean, 'prompt engineering') !== false) {
+        $stages = [
+            1 => [
+                ['title' => 'Andrej Karpathy: Intro to Large Language Models', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=zjkBMFhNj_g', 'description' => 'Clear 1-hour explanation of how modern LLMs work, their strengths, and limitations.'],
+                ['title' => 'Jeff Su: Master the Perfect Prompt Formula', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=jC4v5AS4RIM', 'description' => 'Practical 6-component formula (Task, Context, Exemplars, Persona, Format, Tone).'],
+                ['title' => 'Google Cloud: What Is Prompt Engineering?', 'resource_type' => 'documentation', 'url' => 'https://cloud.google.com/discover/what-is-prompt-engineering', 'description' => 'Clear foundational overview of prompt design concepts and real-world use cases.'],
+                ['title' => 'DAIR.AI: Prompt Engineering Guide', 'resource_type' => 'article', 'url' => 'https://www.promptingguide.ai/', 'description' => 'Comprehensive open guide covering zero-shot, few-shot, and LLM prompting patterns.']
+            ],
+            2 => [
+                ['title' => 'freeCodeCamp: Prompt Engineering Tutorial', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=_ZvnD73m40o', 'description' => 'Practical walkthrough of clear instructions, delimiters, and reliable output formats.'],
+                ['title' => 'Tina Huang: Google Prompt Engineering Course Summary', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=p09yRj47kNM', 'description' => 'Fast breakdown of structured prompting frameworks for daily work and research.'],
+                ['title' => 'Google Gemini API Docs: Prompting Strategies', 'resource_type' => 'documentation', 'url' => 'https://ai.google.dev/gemini-api/docs/prompting-strategies', 'description' => 'Official Gemini best practices for structured prompts, examples, and constraints.'],
+                ['title' => 'OpenAI Docs: Prompt Engineering Guide', 'resource_type' => 'article', 'url' => 'https://platform.openai.com/docs/guides/prompt-engineering', 'description' => 'Actionable official tactics for clarity, reference text, and systematic testing.']
+            ],
+            3 => [
+                ['title' => 'Anthropic: AI Prompt Engineering Deep Dive', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=T9aRN5JkmL8', 'description' => 'Expert discussion on chain-of-thought reasoning, evaluation, and prompt iteration.'],
+                ['title' => 'Matthew Berman: Prompt Engineering Guide (Beginner to Advanced)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=uDIW34h8cmM', 'description' => 'Hands-on demonstration of multi-step prompting and reducing hallucinations.'],
+                ['title' => 'Lennys Podcast: What Works in Prompt Engineering', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=eKuFqQKYRrA', 'description' => 'Evidence-backed advice on modern prompt engineering and evaluation pitfalls.'],
+                ['title' => 'Anthropic Docs: Prompt Engineering Overview', 'resource_type' => 'documentation', 'url' => 'https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview', 'description' => 'Structured reference covering XML tags, step-by-step reasoning, and eval loops.']
+            ],
+            4 => [
+                ['title' => 'Programming with Mosh: ChatGPT Productivity Workflows', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=sTeoEFzVNSc', 'description' => 'Real examples automating learning, summarization, drafting, and debugging tasks.'],
+                ['title' => 'Andrej Karpathy: Deep Dive into LLMs like ChatGPT', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=7xTGNNLPyMI', 'description' => 'In-depth look at training pipelines, tool use, and reasoning strengths of modern LLMs.'],
+                ['title' => 'Andrej Karpathy: Let us Build GPT from Scratch', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=kCc8FmEb1nY', 'description' => 'Optional deep technical bonus showing how transformer models process prompts internally.'],
+                ['title' => 'Google Technical Writing Courses', 'resource_type' => 'documentation', 'url' => 'https://developers.google.com/tech-writing', 'description' => 'Sharpen clear, unambiguous writing skills that directly improve prompt quality.']
+            ]
+        ];
+        return $stages[$stage];
+    }
+
+    // 3. AI-Assisted UI/UX Prototyping
+    if (strpos($clean, 'ai-assisted ui') !== false || strpos($clean, 'prototyping') !== false) {
+        $stages = [
+            1 => [
+                ['title' => 'Figma Official: What is Figma?', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Cx2dkpBxst8', 'description' => 'Quick visual introduction to collaborative cloud design and prototyping in Figma.'],
+                ['title' => 'AJ&Smart: Figma UI Design Tutorial for Beginners', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=FTFaQWZBqQ8', 'description' => 'Learn frames, shapes, alignment tools, text styles, and workspace essentials fast.'],
+                ['title' => 'Figma Official Help Center: Get Started', 'resource_type' => 'documentation', 'url' => 'https://help.figma.com/hc/en-us/categories/360002051613-Get-started', 'description' => 'Official starter guides for setting up files, teams, and core canvas controls.'],
+                ['title' => 'Laws of UX: Design Psychology Principles', 'resource_type' => 'article', 'url' => 'https://lawsofux.com/', 'description' => 'Visual reference of proven usability laws (Fitts Law, Hick Law, Proximity).']
+            ],
+            2 => [
+                ['title' => 'freeCodeCamp: UI/UX Design Tutorial (Wireframe & Mockup)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=c9Wg6Cb_YlU', 'description' => 'Complete process turning user requirements into wireframes and polished mockups.'],
+                ['title' => 'Website Learners: Master Figma UI Design in 15 Minutes', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=uQsyobT2Rv8', 'description' => 'Rapid walkthrough of layout spacing, grids, icons, and responsive UI sections.'],
+                ['title' => 'Figma Official Docs: Create Dynamic Designs with Auto Layout', 'resource_type' => 'documentation', 'url' => 'https://help.figma.com/hc/en-us/articles/360040451373-Create-dynamic-designs-with-auto-layout', 'description' => 'Official guide to responsive buttons, cards, padding, and nested auto layout frames.'],
+                ['title' => 'Nielsen Norman Group: UX Research Articles', 'resource_type' => 'article', 'url' => 'https://www.nngroup.com/articles/', 'description' => 'Research-backed UX usability articles covering navigation, forms, and layout clarity.']
+            ],
+            3 => [
+                ['title' => 'freeCodeCamp: Figma Tutorial for UI Design', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=jwCmIBJ8Jtc', 'description' => 'Structured course covering components, typography scales, color styles, and UI systems.'],
+                ['title' => 'Jesse Showalter: Figma Masterclass for Beginners', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=II-6dDzc-80', 'description' => 'Build consistent reusable UI component kits and collaborative style libraries.'],
+                ['title' => 'Juxtopposed: Worlds Shortest Figma Course', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=1pW_sk-2y40', 'description' => 'Fast refresher on constraints, components, variants, and smart layout habits.'],
+                ['title' => 'Interaction Design Foundation: UX Literature', 'resource_type' => 'article', 'url' => 'https://www.interaction-design.org/literature', 'description' => 'Curated articles on design systems, accessibility standards, and product thinking.']
+            ],
+            4 => [
+                ['title' => 'Flux Academy: Complete Website Design in Figma', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=HZuk6Wkx_Eg', 'description' => 'End-to-end website design project from concept layout to finished interactive prototype.'],
+                ['title' => 'DesignCode: Web & Desktop App UI Design in Figma', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=5IanQIwhA4E', 'description' => 'Full practical product UI build with interactive transitions and design polish.'],
+                ['title' => 'Figma Official Docs: Guide to Prototyping', 'resource_type' => 'documentation', 'url' => 'https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma', 'description' => 'Build clickable flows, overlays, smart animations, and interactive user tests.'],
+                ['title' => 'Figma Official Docs: Dev Mode & Spec Inspection', 'resource_type' => 'documentation', 'url' => 'https://help.figma.com/hc/en-us/articles/360039832014-Developer-mode-in-Figma', 'description' => 'Prepare clean spacing measurements, CSS specs, and asset exports for developers.']
+            ]
+        ];
+        return $stages[$stage];
+    }
+
+    // 4. Business Intelligence & Power BI
+    if (strpos($clean, 'power bi') !== false || strpos($clean, 'business intelligence') !== false) {
+        $stages = [
+            1 => [
+                ['title' => 'Kevin Stratvert: How to Use Microsoft Power BI', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=TmhQCQr_DCA', 'description' => 'Friendly step-by-step intro importing data, creating charts, and sharing reports.'],
+                ['title' => 'Beginners Guide to Excel Basics', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=rwbho0CgEAE', 'description' => 'Core spreadsheet table fundamentals essential before importing business files to BI tools.'],
+                ['title' => 'Microsoft Learn: Power BI Overview', 'resource_type' => 'documentation', 'url' => 'https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview', 'description' => 'Official Microsoft introduction to Power BI Desktop, Service, and report workflows.'],
+                ['title' => 'Microsoft Learn: Power BI Training Paths', 'resource_type' => 'article', 'url' => 'https://learn.microsoft.com/en-us/training/powerplatform/power-bi/', 'description' => 'Free structured Microsoft learning modules covering BI basics to certification.']
+            ],
+            2 => [
+                ['title' => 'Avi Singh: Power BI Tutorial Beginner to Pro (60 Mins)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=AGrl-H87pRU', 'description' => 'Build a full workflow from raw dataset import and Power Query cleanup to interactive charts.'],
+                ['title' => 'freeCodeCamp: Microsoft Excel Full Course', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Vl0H-qTclOg', 'description' => 'Sharpen data formulas, lookup tables, and pivot analysis supporting Power BI models.'],
+                ['title' => 'Microsoft Learn: What Is Power Query?', 'resource_type' => 'documentation', 'url' => 'https://learn.microsoft.com/en-us/power-query/power-query-what-is-power-query', 'description' => 'Official guide to repeatable ETL cleaning, column transforms, and merging tables.'],
+                ['title' => 'Microsoft Learn: Understand Table Relationships', 'resource_type' => 'article', 'url' => 'https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand', 'description' => 'Learn cardinality, star schemas, and cross-filtering for reliable BI data models.']
+            ],
+            3 => [
+                ['title' => 'Edureka: Power BI Full Course (4 Hours)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=3u7MQz1EyPY', 'description' => 'Detailed course covering DAX calculations, KPI measures, filters, and report design.'],
+                ['title' => 'Learn Skills Daily: Power BI Full Course (8+ Hours)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=e6QD8lP-m6E', 'description' => 'In-depth walkthrough of Power Query transformations, DAX expressions, and modeling.'],
+                ['title' => 'Microsoft Learn: DAX (Data Analysis Expressions) Overview', 'resource_type' => 'documentation', 'url' => 'https://learn.microsoft.com/en-us/dax/dax-overview', 'description' => 'Official introduction to calculated columns, measures, and filter context in DAX.'],
+                ['title' => 'Storytelling With Data: Visual Analytics Blog', 'resource_type' => 'article', 'url' => 'https://www.storytellingwithdata.com/blog', 'description' => 'Best practices for choosing uncluttered charts and presenting insights to stakeholders.']
+            ],
+            4 => [
+                ['title' => 'Alex The Analyst: Full Power BI Guided Project', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=pixlHHe_lNQ', 'description' => 'Build an end-to-end portfolio survey dashboard ready to showcase on your resume.'],
+                ['title' => 'freeCodeCamp: Data Analyst Bootcamp', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=PSNXoAs2FtQ', 'description' => 'See how Power BI integrates alongside SQL, Excel, and Python in real analyst jobs.'],
+                ['title' => 'Alex The Analyst: FREE Data Analyst Bootcamp Overview', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=rGx1QNdYzvs', 'description' => 'Career roadmap and portfolio presentation advice for business & data analyst roles.'],
+                ['title' => 'Microsoft Learn: Power BI Visualization Types', 'resource_type' => 'documentation', 'url' => 'https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-types-for-reports-and-q-and-a', 'description' => 'Official reference comparing KPI cards, slicers, maps, matrices, and executive visuals.']
+            ]
+        ];
+        return $stages[$stage];
+    }
+
+    // 5. Digital Storytelling & Content Strategy
+    if (strpos($clean, 'storytelling') !== false || strpos($clean, 'content strategy') !== false) {
+        $stages = [
+            1 => [
+                ['title' => 'TED: The Clues to a Great Story (Andrew Stanton)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=KxDwieKpawg', 'description' => 'Pixar storytelling fundamentals: creating curiosity, stakes, and audience empathy.'],
+                ['title' => 'TEDx: The Magical Science of Storytelling (David JP Phillips)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Nj-hdQMa3uA', 'description' => 'How narrative structure captures focus, emotion, and memorable recall.'],
+                ['title' => 'TED Playlist: How to Tell a Story', 'resource_type' => 'documentation', 'url' => 'https://www.ted.com/playlists/62/how_to_tell_a_story', 'description' => 'Curated collection of iconic talks unpacking modern narrative craft.'],
+                ['title' => 'Content Marketing Institute: Strategy Foundations', 'resource_type' => 'article', 'url' => 'https://contentmarketinginstitute.com/', 'description' => 'Practical frameworks for planning audience-first content ecosystems and topics.']
+            ],
+            2 => [
+                ['title' => 'TED: How Great Leaders Inspire Action (Simon Sinek)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=qp0HIF3SfI4', 'description' => 'Use the Golden Circle (Why -> How -> What) to frame compelling brand messages.'],
+                ['title' => 'TEDx: 7 Ways to Make a Conversation With Anyone', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=F4Zu5ZZAG7I', 'description' => 'Practical scripting cues for warmth, clarity, and keeping audiences engaged.'],
+                ['title' => 'Buffer Library: Content Marketing Strategy Guide', 'resource_type' => 'documentation', 'url' => 'https://buffer.com/library/content-marketing-strategy/', 'description' => 'Step-by-step blueprint covering content pillars, calendars, and audience channels.'],
+                ['title' => 'Copyblogger: Content Writing & Scripting Fundamentals', 'resource_type' => 'article', 'url' => 'https://copyblogger.com/content-marketing/', 'description' => 'Guides for crisp hooks, persuasive structure, and reader-friendly writing.']
+            ],
+            3 => [
+                ['title' => 'TED: How to Speak So People Want to Listen (Julian Treasure)', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=eIho2S0ZahI', 'description' => 'Vocal variety, pacing, clarity, and trust habits for video and stage speaking.'],
+                ['title' => 'TEDx: How to Avoid Death by PowerPoint', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Iwpi1Lm6dFo', 'description' => 'Visual hierarchy rules for clean, memorable slides and on-screen graphics.'],
+                ['title' => 'TED: Your Body Language May Shape Who You Are', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Ks-_Mh1QhMc', 'description' => 'Understand confident posture and non-verbal presence during talks and recordings.'],
+                ['title' => 'Coursera Guide: Content Strategy Frameworks', 'resource_type' => 'article', 'url' => 'https://www.coursera.org/articles/content-strategy', 'description' => 'Clear overview of content audits, audience personas, and measurement KPIs.']
+            ],
+            4 => [
+                ['title' => 'MIT OpenCourseWare: How to Speak', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=Unzc731iCUY', 'description' => 'Patrick Winstons legendary guide to structuring persuasive talks, demos, and pitches.'],
+                ['title' => 'Stanford GSB: Think Fast, Talk Smart', 'resource_type' => 'video', 'url' => 'https://www.youtube.com/watch?v=HAnw168huqA', 'description' => 'Spontaneous communication techniques for interviews, Q&A, and live presentations.'],
+                ['title' => 'HubSpot Blog: Digital Marketing & Audience Campaigns', 'resource_type' => 'documentation', 'url' => 'https://blog.hubspot.com/marketing', 'description' => 'Case studies and guides for turning stories into measurable audience growth.'],
+                ['title' => 'YouTube Official Blog: Creator Stories & Insights', 'resource_type' => 'article', 'url' => 'https://blog.youtube/creator-and-artist-stories/', 'description' => 'Real creator interviews showing how storytelling builds loyal communities.']
+            ]
+        ];
+        return $stages[$stage];
+    }
+
+    return null;
 }
 
 /**
@@ -204,6 +389,12 @@ function getFallbackRoadmap($skillName, $categoryName, $userLevel, $skillId, $pd
     $buildCuratedResources = function($name, $cat, $stage) {
         $clean = strtolower($name);
         $stage = max(1, min(4, (int)$stage));
+
+        // 0. Check our 5 live-verified Trending Skills first (zero dead links)
+        $verifiedTrending = getVerifiedTrendingResources($name, $stage);
+        if ($verifiedTrending !== null) {
+            return $verifiedTrending;
+        }
         
         // 1. Python Programming
         if (strpos($clean, 'python') !== false) {
@@ -856,7 +1047,72 @@ function getFallbackQuizQuestions($skillName, $categoryName, $milestoneTitle, $t
     $clean = strtolower($skillName);
     $list = [];
 
-    if (strpos($clean, '3d') !== false || strpos($clean, 'modeling') !== false || strpos($clean, 'blender') !== false || strpos($clean, 'animation') !== false) {
+    if (strpos($clean, 'ai & machine') !== false || strpos($clean, 'machine learning') !== false) {
+        $list = [
+            ['q' => 'Why is Python commonly used as the starting language for AI & Machine Learning?', 'oa' => 'It requires no memory at all', 'ob' => 'It has simple syntax and rich libraries like NumPy, Pandas, and Scikit-Learn', 'oc' => 'It only runs inside web browsers', 'od' => 'It cannot handle numbers', 'ans' => 'B', 'exp' => 'Python is readable and offers mature scientific and ML libraries such as NumPy, Pandas, and Scikit-Learn.'],
+            ['q' => 'Which Python library is primarily used for fast numerical arrays and matrix math?', 'oa' => 'NumPy', 'ob' => 'Bootstrap', 'oc' => 'HTML5', 'od' => 'PDO', 'ans' => 'A', 'exp' => 'NumPy provides efficient multi-dimensional arrays and mathematical operations.'],
+            ['q' => 'What is a DataFrame in Pandas?', 'oa' => 'A CSS animation rule', 'ob' => 'A 2D labeled table structure with rows and columns', 'oc' => 'A network firewall rule', 'od' => 'A type of neural network layer', 'ans' => 'B', 'exp' => 'A Pandas DataFrame organizes tabular data cleanly into labeled rows and columns.'],
+            ['q' => 'Why do we split a dataset into training and testing sets?', 'oa' => 'To delete half the data permanently', 'ob' => 'To evaluate how well a model generalizes to unseen data', 'oc' => 'To make graphs colorful', 'od' => 'To avoid using Python functions', 'ans' => 'B', 'exp' => 'Testing on unseen data checks whether the model learned real patterns rather than memorizing examples.'],
+            ['q' => 'What is "overfitting" in machine learning?', 'oa' => 'A model performs well on training data but poorly on new unseen data', 'ob' => 'A CSV file is too small to open', 'oc' => 'A model runs too fast', 'od' => 'A database connection times out', 'ans' => 'A', 'exp' => 'Overfitting happens when a model memorizes training noise and fails to generalize.'],
+            ['q' => 'Which ML task predicts a continuous numeric value such as house price?', 'oa' => 'Classification', 'ob' => 'Regression', 'oc' => 'Clustering', 'od' => 'Tokenization', 'ans' => 'B', 'exp' => 'Regression predicts continuous numbers, while classification predicts categories.'],
+            ['q' => 'Which popular Python library provides classic ML tools like linear regression and decision trees?', 'oa' => 'Scikit-Learn', 'ob' => 'jQuery', 'oc' => 'Chart.js', 'od' => 'FontAwesome', 'ans' => 'A', 'exp' => 'Scikit-Learn offers standardized tools for preprocessing, training, and evaluating ML models.'],
+            ['q' => 'What does gradient descent optimize when training a neural network?', 'oa' => 'Font size in the UI', 'ob' => 'Model weights to reduce prediction error (loss)', 'oc' => 'Server disk partitions', 'od' => 'Browser cache duration', 'ans' => 'B', 'exp' => 'Gradient descent iteratively adjusts weights to minimize the loss function.'],
+            ['q' => 'In supervised learning, what must the training dataset contain?', 'oa' => 'Only random images', 'ob' => 'Input features paired with known target labels', 'oc' => 'Only SQL passwords', 'od' => 'No outputs or labels', 'ans' => 'B', 'exp' => 'Supervised models learn to map input features to labeled outputs.'],
+            ['q' => 'What is the passing score threshold for this milestone quiz?', 'oa' => '50%', 'ob' => '60%', 'oc' => '70%', 'od' => '90%', 'ans' => 'C', 'exp' => 'SkillCraft requires at least 70% to unlock the next milestone stage.']
+        ];
+    } elseif (strpos($clean, 'prompt engineering') !== false) {
+        $list = [
+            ['q' => 'What is a "token" in a Large Language Model (LLM)?', 'oa' => 'A chunk of text (word or subword) processed by the model', 'ob' => 'A database table name', 'oc' => 'A CSS color code', 'od' => 'A hardware RAM stick', 'ans' => 'A', 'exp' => 'LLMs split input and output text into tokens before processing them.'],
+            ['q' => 'What is "few-shot prompting"?', 'oa' => 'Asking only 1-word questions', 'ob' => 'Providing a few input/output examples inside the prompt to guide the response', 'oc' => 'Refreshing the browser twice', 'od' => 'Running without internet', 'ans' => 'B', 'exp' => 'Few-shot examples show the model the exact format and reasoning pattern you want.'],
+            ['q' => 'Why should you use delimiters like triple quotes or XML tags in a prompt?', 'oa' => 'To hide text from the model', 'ob' => 'To clearly separate instructions from input data', 'oc' => 'To speed up monitor refresh rate', 'od' => 'To compress images', 'ans' => 'B', 'exp' => 'Delimiters reduce ambiguity so the model knows what is instruction versus reference text.'],
+            ['q' => 'What does "hallucination" refer to in generative AI?', 'oa' => 'A screen brightness flicker', 'ob' => 'A confident-sounding response containing invented or inaccurate facts', 'oc' => 'A fast SQL index', 'od' => 'A valid JSON array', 'ans' => 'B', 'exp' => 'LLMs predict plausible text, so outputs should always be verified for factual accuracy.'],
+            ['q' => 'What is the benefit of Chain-of-Thought prompting?', 'oa' => 'It removes all punctuation', 'ob' => 'It encourages step-by-step reasoning before giving the final answer', 'oc' => 'It guarantees zero API cost', 'od' => 'It skips reading context', 'ans' => 'B', 'exp' => 'Thinking step by step improves reliability on multi-step logic and analysis tasks.'],
+            ['q' => 'When asking an AI for data that software will parse, which format is most reliable?', 'oa' => 'Random paragraph prose', 'ob' => 'Structured JSON matching a defined schema', 'oc' => 'Emoji sequences', 'od' => 'Hand-drawn images', 'ans' => 'B', 'exp' => 'Structured JSON lets applications reliably extract fields without fragile parsing.'],
+            ['q' => 'What is a "context window"?', 'oa' => 'A pop-up modal in HTML', 'ob' => 'The maximum amount of text (tokens) an LLM can consider in one request', 'oc' => 'The size of a desktop monitor', 'od' => 'A browser bookmark folder', 'ans' => 'B', 'exp' => 'Both prompt and response share the model context window limit.'],
+            ['q' => 'Which habit makes AI productivity workflows safer in school or work?', 'oa' => 'Never reviewing AI output before submitting', 'ob' => 'Fact-checking important claims and avoiding sharing private passwords/secrets', 'oc' => 'Pasting database credentials into prompts', 'od' => 'Always trusting every URL blindly', 'ans' => 'B', 'exp' => 'Human review and protecting sensitive data keep AI workflows accurate and safe.'],
+            ['q' => 'Specifying a target audience and output length inside a prompt helps primarily with what?', 'oa' => 'Relevance and clarity of the answer', 'ob' => 'Increasing keyboard typing speed', 'oc' => 'Installing PHP extensions', 'od' => 'Changing router IP addresses', 'ans' => 'A', 'exp' => 'Clear constraints tailor depth, tone, and structure to the reader.'],
+            ['q' => 'What is the passing score threshold for this milestone quiz?', 'oa' => '50%', 'ob' => '60%', 'oc' => '70%', 'od' => '90%', 'ans' => 'C', 'exp' => 'SkillCraft requires at least 70% to unlock the next milestone stage.']
+        ];
+    } elseif (strpos($clean, 'power bi') !== false || strpos($clean, 'business intelligence') !== false) {
+        $list = [
+            ['q' => 'Which component of Power BI is used to clean, transform, and shape raw datasets?', 'oa' => 'Power Query', 'ob' => 'PowerPoint', 'oc' => 'CSS Flexbox', 'od' => 'Git Bash', 'ans' => 'A', 'exp' => 'Power Query provides repeatable ETL steps to clean and reshape messy data.'],
+            ['q' => 'What does DAX stand for in Power BI?', 'oa' => 'Data Analysis Expressions', 'ob' => 'Database Access XML', 'oc' => 'Dynamic App Execution', 'od' => 'Direct Array Extension', 'ans' => 'A', 'exp' => 'DAX is the formula language used for calculated columns, measures, and KPIs in Power BI.'],
+            ['q' => 'Why is a Star Schema commonly recommended in Power BI data modeling?', 'oa' => 'It uses fewer colors', 'ob' => 'It organizes fact tables cleanly around dimension tables for fast, accurate filtering', 'oc' => 'It removes all numeric values', 'od' => 'It hides all column names', 'ans' => 'B', 'exp' => 'Star schemas simplify relationships and improve query performance and DAX reliability.'],
+            ['q' => 'What is the main advantage of a DAX "Measure" over a calculated column?', 'oa' => 'Measures calculate dynamically based on current filter context and save model size', 'ob' => 'Measures cannot use SUM or AVERAGE', 'oc' => 'Measures only work offline', 'od' => 'Measures permanently delete rows', 'ans' => 'A', 'exp' => 'Measures respond live to slicers and chart selections without bloating table storage.'],
+            ['q' => 'Which visual allows dashboard viewers to interactively filter charts by region or year?', 'oa' => 'Slicer', 'ob' => 'Wallpaper image', 'oc' => 'Static text header', 'od' => 'Comment box', 'ans' => 'A', 'exp' => 'Slicers let non-technical stakeholders filter report visuals in one click.'],
+            ['q' => 'What is a KPI in business intelligence dashboards?', 'oa' => 'Key Performance Indicator measuring progress toward a business goal', 'ob' => 'Keyboard Plug Interface', 'oc' => 'Kernel Process Index', 'od' => 'Keystroke Pattern Identifier', 'ans' => 'A', 'exp' => 'KPIs summarize critical outcomes such as revenue, conversion rate, or retention.'],
+            ['q' => 'What happens if a numeric column is accidentally stored as Text in Power Query?', 'oa' => 'Charts automatically fix it forever', 'ob' => 'Mathematical aggregations like SUM cannot work properly until the data type is fixed', 'oc' => 'Power BI converts it to an image', 'od' => 'It becomes a primary key automatically', 'ans' => 'B', 'exp' => 'Correct data types ensure accurate sorting, filtering, and numerical calculations.'],
+            ['q' => 'What is the main purpose of an executive BI dashboard?', 'oa' => 'Show every raw spreadsheet row on one page', 'ob' => 'Present clear, high-impact visual insights for faster decision-making', 'oc' => 'Replace email communication completely', 'od' => 'Hide important trends', 'ans' => 'B', 'exp' => 'Good dashboards prioritize clarity, key metrics, and actionable comparisons.'],
+            ['q' => 'In Power BI, linking a Sales table to a Products table uses what concept?', 'oa' => 'Table Relationship', 'ob' => 'CSS Inheritance', 'oc' => 'Session Cookie', 'od' => 'Git Merge', 'ans' => 'A', 'exp' => 'Relationships propagate filters smoothly between dimension and fact tables.'],
+            ['q' => 'What is the passing score threshold for this milestone quiz?', 'oa' => '50%', 'ob' => '60%', 'oc' => '70%', 'od' => '90%', 'ans' => 'C', 'exp' => 'SkillCraft requires at least 70% to unlock the next milestone stage.']
+        ];
+    } elseif (strpos($clean, 'storytelling') !== false || strpos($clean, 'content strategy') !== false) {
+        $list = [
+            ['q' => 'What is the primary job of the "hook" in the first few seconds of digital content?', 'oa' => 'List every copyright disclaimer', 'ob' => 'Spark curiosity and promise clear value so the audience keeps watching or reading', 'oc' => 'Slowly repeat the title five times', 'od' => 'Show a blank slide', 'ans' => 'B', 'exp' => 'A strong hook immediately tells the viewer why the message matters to them.'],
+            ['q' => 'In Simon Sinek’s Golden Circle, which question should leaders and storytellers start with?', 'oa' => 'Why (Purpose/Belief)', 'ob' => 'Pricing Tier', 'oc' => 'Server IP', 'od' => 'Font File Size', 'ans' => 'A', 'exp' => 'Starting with "Why" builds emotional alignment before explaining "How" and "What".'],
+            ['q' => 'Why is defining a clear target audience essential for content strategy?', 'oa' => 'It lets you speak directly to real needs instead of producing generic content', 'ob' => 'It prevents anyone from finding your content', 'oc' => 'It eliminates the need for planning', 'od' => 'It doubles file size', 'ans' => 'A', 'exp' => 'Audience clarity shapes tone, topic selection, and the problems your content solves.'],
+            ['q' => 'What is a key rule for avoiding "Death by PowerPoint" on presentation slides?', 'oa' => 'Paste full paragraphs of small text on every slide', 'ob' => 'Keep slides visually clean with minimal focused points and strong contrast', 'oc' => 'Use 10 different fonts per slide', 'od' => 'Read silently with your back to the audience', 'ans' => 'B', 'exp' => 'Simple visual slides support the speaker instead of competing for reading attention.'],
+            ['q' => 'What are "content pillars" in a digital content strategy?', 'oa' => '3 to 5 core recurring themes that align with audience interests and expertise', 'ob' => 'Random unrelated viral trends', 'oc' => 'Hardware server racks', 'od' => 'Unused drafts', 'ans' => 'A', 'exp' => 'Content pillars keep messaging consistent and make brainstorming sustainable.'],
+            ['q' => 'Why do structured stories improve audience memory compared to raw bullet lists?', 'oa' => 'Stories trigger focus and emotional connection through tension and resolution', 'ob' => 'Stories use fewer words in every case', 'oc' => 'Raw facts cannot be read on screens', 'od' => 'Lists are illegal in presentations', 'ans' => 'A', 'exp' => 'Narrative arcs create mental context and emotional recall far better than isolated facts.'],
+            ['q' => 'What improves natural delivery when scripting a video or talk?', 'oa' => 'Writing robotic academic sentences meant to be read silently', 'ob' => 'Using conversational phrasing and structured talking points', 'oc' => 'Speaking at one flat monotone volume', 'od' => 'Never pausing between key ideas', 'ans' => 'B', 'exp' => 'Writing for the ear keeps pacing engaging, authentic, and easy to follow.'],
+            ['q' => 'What does a strong Call-to-Action (CTA) do at the end of a piece of content?', 'oa' => 'Leaves the viewer confused about what to do next', 'ob' => 'Guides the audience toward one clear, relevant next step', 'oc' => 'Closes the browser automatically', 'od' => 'Hides contact details', 'ans' => 'B', 'exp' => 'A clear CTA converts engagement into meaningful action or follow-up.'],
+            ['q' => 'Which element of vocal delivery helps emphasize your most important takeaway?', 'oa' => 'Pacing and strategic pauses', 'ob' => 'Speaking as fast as possible without breathing', 'oc' => 'Reading filler words repeatedly', 'od' => 'Turning off the microphone', 'ans' => 'A', 'exp' => 'Purposeful pauses give listeners a moment to absorb key points.'],
+            ['q' => 'What is the passing score threshold for this milestone quiz?', 'oa' => '50%', 'ob' => '60%', 'oc' => '70%', 'od' => '90%', 'ans' => 'C', 'exp' => 'SkillCraft requires at least 70% to unlock the next milestone stage.']
+        ];
+    } elseif (strpos($clean, 'ai-assisted ui') !== false || strpos($clean, 'prototyping') !== false) {
+        $list = [
+            ['q' => 'What is the purpose of a low-fidelity wireframe before final visual styling?', 'oa' => 'Finalize hex codes and shadows first', 'ob' => 'Quickly validate layout structure, hierarchy, and user flow before investing in polish', 'oc' => 'Compile PHP code', 'od' => 'Deploy to production', 'ans' => 'B', 'exp' => 'Wireframes test structure cheaply so teams catch usability flaws early.'],
+            ['q' => 'What does Auto Layout in Figma help designers build?', 'oa' => 'Frames that automatically adapt spacing and sizing when content changes', 'ob' => 'MySQL foreign keys', 'oc' => 'Audio tracks', 'od' => 'Backend authentication tokens', 'ans' => 'A', 'exp' => 'Auto Layout mirrors CSS Flexbox rules for responsive buttons, cards, and lists.'],
+            ['q' => 'Why are reusable Components and Design Tokens important in a design system?', 'oa' => 'They keep typography, colors, and UI behavior consistent and easy to update globally', 'ob' => 'They prevent screens from scrolling', 'oc' => 'They double manual rework', 'od' => 'They replace user testing', 'ans' => 'A', 'exp' => 'Updating a master component or token automatically propagates consistent changes everywhere.'],
+            ['q' => 'According to Hick’s Law in UX, how do too many choices affect users?', 'oa' => 'They increase decision time and cognitive load', 'ob' => 'They always speed up signups', 'oc' => 'They improve contrast ratios', 'od' => 'They reduce screen resolution', 'ans' => 'A', 'exp' => 'Simplifying options helps users act faster and feel less overwhelmed.'],
+            ['q' => 'What makes an interactive prototype valuable during product development?', 'oa' => 'It lets stakeholders and users click through flows and find friction before coding', 'ob' => 'It guarantees zero backend bugs', 'oc' => 'It replaces all server hosting', 'od' => 'It writes database migrations', 'ans' => 'A', 'exp' => 'Clickable prototypes reveal navigation issues far earlier than waiting for code.'],
+            ['q' => 'Which factor is essential for readable UI typography and accessibility?', 'oa' => 'Strong color contrast between text and background', 'ob' => 'Light gray text on a white background', 'oc' => 'Using 7px body font everywhere', 'od' => 'Disabling focus indicators', 'ans' => 'A', 'exp' => 'Accessible contrast ratios ensure comfortable readability for all users.'],
+            ['q' => 'What does Figma Dev Mode help with during team handoff?', 'oa' => 'Inspecting exact spacing, CSS properties, tokens, and exporting assets cleanly', 'ob' => 'Training neural networks', 'oc' => 'Writing SQL triggers', 'od' => 'Sending mass marketing emails', 'ans' => 'A', 'exp' => 'Dev Mode bridges the gap between design mockups and production frontend code.'],
+            ['q' => 'What is a "user flow" diagram?', 'oa' => 'A step-by-step map showing the screens a user visits to accomplish a task', 'ob' => 'A list of CSS animations', 'oc' => 'A database backup file', 'od' => 'A font license PDF', 'ans' => 'A', 'exp' => 'User flows expose dead ends and unnecessary steps in key journeys.'],
+            ['q' => 'How should AI design suggestions be used during UI/UX prototyping?', 'oa' => 'Shipped blindly without usability checks', 'ob' => 'As rapid starting ideas refined with human UX judgment and user testing', 'oc' => 'To skip understanding user problems', 'od' => 'To remove accessibility standards', 'ans' => 'B', 'exp' => 'AI accelerates ideation, while human review ensures clarity, usability, and brand fit.'],
+            ['q' => 'What is the passing score threshold for this milestone quiz?', 'oa' => '50%', 'ob' => '60%', 'oc' => '70%', 'od' => '90%', 'ans' => 'C', 'exp' => 'SkillCraft requires at least 70% to unlock the next milestone stage.']
+        ];
+    } elseif (strpos($clean, '3d') !== false || strpos($clean, 'modeling') !== false || strpos($clean, 'blender') !== false || strpos($clean, 'animation') !== false) {
         $list = [
             ['q' => 'Which keyboard shortcut in Blender toggles between Object Mode and Edit Mode?', 'oa' => 'Tab', 'ob' => 'Shift + A', 'oc' => 'Spacebar', 'od' => 'Ctrl + Z', 'ans' => 'A', 'exp' => 'Pressing Tab toggles between Object Mode and Edit Mode.'],
             ['q' => 'What is the primary function of the 3D Cursor in Blender?', 'oa' => 'Sets camera resolution', 'ob' => 'Defines spawn point for newly added objects', 'oc' => 'Adjusts lighting brightness', 'od' => 'Controls frame rate', 'ans' => 'B', 'exp' => 'New 3D primitives spawn at the current location of the 3D Cursor.'],
@@ -1254,5 +1510,90 @@ function getFallbackFinalAssessmentQuestions($skillId, $skillName, $categoryName
         ];
     }
     return $ret;
+}
+
+/**
+ * Admin-Only On-Demand Helper: Asks Gemini AI to suggest 5 currently trending
+ * cross-domain skills for human review. NEVER modifies the live database automatically.
+ *
+ * @param array $currentSkillNames Optional list of existing skill names for context
+ * @return array ['source' => 'ai_generated'|'curated_fallback', 'suggestions' => array]
+ */
+function getAiTrendSuggestions(array $currentSkillNames = []): array {
+    $fallbackSuggestions = [
+        ['skill' => 'AI & Machine Learning', 'category' => 'Technical & Programming', 'included' => 'Python Basics, NumPy & Pandas, Scikit-Learn, Neural Networks', 'reason' => 'Strong hiring demand across software, analytics, and automation roles.'],
+        ['skill' => 'Prompt Engineering & AI Workflows', 'category' => 'Productivity & Career', 'included' => 'LLM Basics, Structured Prompting, Chain-of-Thought, AI Automation', 'reason' => 'High-leverage everyday skill valuable for students in every field.'],
+        ['skill' => 'AI-Assisted UI/UX Prototyping', 'category' => 'Design & Creative', 'included' => 'UX Wireframing, Figma Systems, Design Tokens, Interactive Prototyping', 'reason' => 'Fastest way to validate web and mobile product ideas before coding.'],
+        ['skill' => 'Business Intelligence & Power BI', 'category' => 'Business & Management', 'included' => 'Power Query, Data Modeling, DAX Basics, KPI Dashboards', 'reason' => 'Core requirement for data-driven management and business analyst jobs.'],
+        ['skill' => 'Digital Storytelling & Content Strategy', 'category' => 'Communication & Language', 'included' => 'Story Arcs, Video Scripting, Audience Strategy, Persuasive Speaking', 'reason' => 'Critical for personal branding, product pitching, and digital media careers.'],
+    ];
+
+    $apiKey = defined('GEMINI_API_KEY') ? trim(GEMINI_API_KEY) : '';
+    $model = defined('GEMINI_MODEL') ? trim(GEMINI_MODEL) : 'gemini-3.1-flash-lite';
+
+    if (empty($apiKey) || $apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
+        return ['source' => 'curated_fallback', 'suggestions' => $fallbackSuggestions];
+    }
+
+    $year = date('Y');
+    $catalogText = !empty($currentSkillNames) ? implode(', ', array_slice($currentSkillNames, 0, 55)) : 'General skills';
+
+    $prompt = "You are a career trends advisor for a student skill development platform in {$year}.
+Suggest exactly 5 currently trending, high-demand career skills across diverse fields (1 each from: Technical & Programming, Design & Creative, Communication & Language, Business & Management, Productivity & Career).
+Prefer composite career tracks that include prerequisites inside (for example, 'AI & Machine Learning' where Python is included inside).
+Existing catalog reference: {$catalogText}
+
+Return ONLY a valid JSON array (no markdown fences) of 5 objects with keys:
+- \"skill\": short skill name
+- \"category\": matching one of the 5 categories above
+- \"included\": short comma-separated list of 3-4 sub-skills included inside
+- \"reason\": concise 1-sentence reason why it is trending in {$year}";
+
+    $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" . urlencode($model) . ":generateContent?key=" . urlencode($apiKey);
+    $payload = [
+        'contents' => [['parts' => [['text' => $prompt]]]],
+        'generationConfig' => ['temperature' => 0.3, 'response_mime_type' => 'application/json']
+    ];
+
+    $ch = curl_init($endpoint);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
+    curl_close($ch);
+
+    if ($curlErr || $httpCode !== 200 || empty($response)) {
+        return ['source' => 'curated_fallback', 'suggestions' => $fallbackSuggestions];
+    }
+
+    $json = json_decode($response, true);
+    $rawText = trim($json['candidates'][0]['content']['parts'][0]['text'] ?? '');
+    if (strpos($rawText, '```') === 0) {
+        $rawText = trim(preg_replace('/\s*```$/', '', preg_replace('/^```(?:json)?\s*/i', '', $rawText)));
+    }
+
+    $parsed = json_decode($rawText, true);
+    if (!is_array($parsed) || count($parsed) < 3) {
+        return ['source' => 'curated_fallback', 'suggestions' => $fallbackSuggestions];
+    }
+
+    $cleanList = [];
+    foreach (array_slice($parsed, 0, 5) as $item) {
+        $cleanList[] = [
+            'skill'    => (string)($item['skill'] ?? 'Trending Skill'),
+            'category' => (string)($item['category'] ?? 'Technical & Programming'),
+            'included' => (string)($item['included'] ?? 'Core fundamentals & practical project'),
+            'reason'   => (string)($item['reason'] ?? 'Strong industry demand across modern teams.'),
+        ];
+    }
+
+    return ['source' => 'ai_generated', 'suggestions' => $cleanList];
 }
 

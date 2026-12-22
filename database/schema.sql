@@ -45,10 +45,13 @@ CREATE TABLE IF NOT EXISTS `skills` (
     `name` VARCHAR(100) NOT NULL,
     `description` TEXT NULL,
     `difficulty` ENUM('Beginner', 'Intermediate', 'Advanced', 'All Levels') DEFAULT 'Beginner',
+    `is_trending` TINYINT(1) NOT NULL DEFAULT 0,
+    `included_skills` VARCHAR(255) NULL,
     `is_active` TINYINT(1) DEFAULT 1,
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`category_id`) REFERENCES `skill_categories`(`id`) ON DELETE CASCADE,
-    INDEX `idx_skills_category` (`category_id`)
+    INDEX `idx_skills_category` (`category_id`),
+    INDEX `idx_skills_trending` (`is_trending`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------

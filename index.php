@@ -11,19 +11,24 @@ $pageTitle = "Home";
 require_once 'includes/db.php';
 require_once 'includes/header.php';
 
-// Fetch categories and all 50 skills from MySQL
+// Fetch categories and all active skills from MySQL
 $pdo = getDBConnection();
 $categories = [];
 $skillsByCategory = [];
 $allSkills = [];
+$trendingSkills = [];
 
 if ($pdo) {
     try {
+        // Safely ensure trending columns & 5 starter trending skills exist
+        require_once 'includes/trending.php';
+        $trendingSkills = getTrendingSkills($pdo, 6);
+
         // Fetch all 5 categories
         $catStmt = $pdo->query("SELECT * FROM skill_categories ORDER BY id ASC");
         $categories = $catStmt->fetchAll();
 
-        // Fetch all 50 skills
+        // Fetch all active skills
         $skillStmt = $pdo->query("
             SELECT s.*, c.name AS category_name, c.icon AS category_icon
             FROM skills s
@@ -88,7 +93,7 @@ if ($pdo) {
                     <i class="fa-solid fa-rocket me-2"></i> Get Started Free
                 </a>
                 <a href="#curriculum" class="btn btn-outline-light btn-lg rounded-3 px-4">
-                    <i class="fa-solid fa-compass me-2"></i> Browse 50 Skills
+                    <i class="fa-solid fa-compass me-2"></i> Browse <?php echo count($allSkills); ?> Skills
                 </a>
             <?php endif; ?>
         </div>
@@ -106,7 +111,7 @@ if ($pdo) {
                 <div class="hero-stat-card">
                     <i class="fa-solid fa-award text-warning fs-3 mb-2"></i>
                     <div class="fw-bold fs-5 text-white"><?php echo count($allSkills); ?> Skills</div>
-                    <small class="text-white-50">10 Per Category</small>
+                    <small class="text-white-50">With Trending Tracks</small>
                 </div>
             </div>
             <div class="col-6 col-md-3">
@@ -300,19 +305,74 @@ if ($pdo) {
 </div>
 
 <!-- =========================================================================
-     4. CATEGORY-WISE SKILLS SHOWCASE (5 DOMAINS — 50 SKILLS TOTAL)
+     3B. TRENDING CAREER SKILLS ACROSS FIELDS (CURATED SPOTLIGHT)
+     ========================================================================= -->
+<?php if (!empty($trendingSkills)): ?>
+<div id="trending" class="container my-5 py-2">
+    <div class="text-center mb-4">
+        <div class="d-block mb-1">
+            <span class="mono-subtag">// IN-DEMAND CROSS-DOMAIN PATHS</span>
+        </div>
+        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1 mb-2">
+            <i class="fa-solid fa-fire text-warning me-1"></i> Trending Right Now
+        </span>
+        <h2 class="fw-bold">Current Trending Skills Across Fields</h2>
+        <p class="text-muted max-w-700 mx-auto">
+            Not sure what the industry is hiring for? Pick from curated high-demand career tracks across Tech, AI, Design, Business, and Communication—each bundling essential prerequisites inside its roadmap.
+        </p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <?php foreach ($trendingSkills as $trend): ?>
+            <?php $trendLink = isset($_SESSION['user_id']) ? 'manual-select.php?filter=trending' : 'login.php?msg=login_required'; ?>
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-custom h-100 p-4 d-flex flex-column border-top border-4 border-warning">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                            <i class="fa-solid <?php echo htmlspecialchars($trend['category_icon']); ?> me-1"></i>
+                            <?php echo htmlspecialchars($trend['category_name']); ?>
+                        </span>
+                        <span class="badge bg-warning text-dark rounded-pill">
+                            <i class="fa-solid fa-fire me-1"></i> Trending
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2"><?php echo htmlspecialchars($trend['name']); ?></h5>
+                    <p class="text-muted small mb-3"><?php echo htmlspecialchars($trend['description']); ?></p>
+
+                    <?php if (!empty($trend['included_skills'])): ?>
+                        <div class="p-2 px-3 rounded-3 mb-3 mt-auto small" style="background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <strong class="text-primary d-block" style="font-size: 0.72rem; letter-spacing: 0.3px;">
+                                <i class="fa-solid fa-layer-group me-1"></i> INCLUDED INSIDE ROADMAP
+                            </strong>
+                            <span class="text-muted" style="font-size: 0.8rem;"><?php echo htmlspecialchars($trend['included_skills']); ?></span>
+                        </div>
+                    <?php endif; ?>
+
+                    <a href="<?php echo $trendLink; ?>" class="btn btn-primary-custom btn-sm w-100 py-2">
+                        Explore This Track <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
+
+<!-- =========================================================================
+     4. CATEGORY-WISE SKILLS SHOWCASE (5 DOMAINS)
      ========================================================================= -->
 <div id="curriculum" class="container my-5 py-3">
     <div class="text-center mb-5">
         <div class="d-block mb-1">
-            <span class="mono-subtag">// 5 CAREER DOMAINS • 50 ACCREDITED SKILLS</span>
+            <span class="mono-subtag">// <?php echo count($categories); ?> CAREER DOMAINS • <?php echo count($allSkills); ?> CURATED SKILLS</span>
         </div>
         <span class="badge badge-status badge-current mb-2">
             <i class="fa-solid fa-graduation-cap me-1"></i> Comprehensive Curriculum
         </span>
-        <h2 class="fw-bold">Explore All 50 Skills by Category</h2>
+        <h2 class="fw-bold">Explore All <?php echo count($allSkills); ?> Skills by Category</h2>
         <p class="text-muted max-w-700 mx-auto">
-            Browse our complete directory of 50 accredited skills across 5 core career domains. Every track features structured milestones, quizzes, and verifiable certification.
+            Browse our complete directory of <?php echo count($allSkills); ?> curated skills across <?php echo count($categories); ?> core career domains. Every track features structured milestones, quizzes, and verifiable certification.
         </p>
     </div>
 

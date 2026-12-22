@@ -205,8 +205,11 @@ require_once 'includes/header.php';
             <a href="discover-skill.php" class="btn btn-outline-custom">
                 <i class="fa-solid fa-arrow-rotate-left me-1"></i> Retake in Another Category
             </a>
+            <a href="manual-select.php?filter=trending" class="btn btn-outline-custom">
+                <i class="fa-solid fa-fire text-warning me-1"></i> Explore Trending Skills
+            </a>
             <a href="manual-select.php" class="btn btn-primary-custom">
-                <i class="fa-solid fa-book-open me-1"></i> Browse Complete 22+ Skill Catalog
+                <i class="fa-solid fa-book-open me-1"></i> Browse Full Skill Catalog
             </a>
         </div>
     </div>

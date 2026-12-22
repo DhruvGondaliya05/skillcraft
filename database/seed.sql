@@ -83,6 +83,23 @@ INSERT INTO `skills` (`id`, `category_id`, `name`, `description`, `difficulty`, 
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `description` = VALUES(`description`), `difficulty` = VALUES(`difficulty`);
 
 -- ----------------------------------------------------------------------------
+-- 2B. SEED 5 CROSS-DOMAIN TRENDING CAREER SKILLS
+-- These skills appear in the Trending Spotlight on Home, Choose Skill & Catalog.
+-- ----------------------------------------------------------------------------
+INSERT INTO `skills` (`id`, `category_id`, `name`, `description`, `difficulty`, `is_trending`, `included_skills`, `is_active`) VALUES
+(51, 1, 'AI & Machine Learning', 'End-to-end AI & ML pathway starting from Python fundamentals, data analysis with NumPy and Pandas, ML models, and neural network basics.', 'Intermediate', 1, 'Python Basics, NumPy & Pandas, Scikit-Learn, Neural Networks', 1),
+(52, 5, 'Prompt Engineering & AI Workflows', 'Master structured prompting, LLM reasoning techniques, and practical AI automation useful across technical and non-technical careers.', 'Beginner', 1, 'LLM Basics, Structured Prompting, Chain-of-Thought, AI Automation', 1),
+(53, 2, 'AI-Assisted UI/UX Prototyping', 'Design modern interfaces faster with UX wireframing, Figma design systems, reusable components, and interactive prototyping workflows.', 'Intermediate', 1, 'UX Wireframing, Figma Systems, Design Tokens, Interactive Prototyping', 1),
+(54, 4, 'Business Intelligence & Power BI', 'Turn raw business data into executive KPI dashboards using Power Query cleaning, table relationships, DAX formulas, and data visuals.', 'Beginner', 1, 'Power Query, Data Modeling, DAX Basics, KPI Dashboards', 1),
+(55, 3, 'Digital Storytelling & Content Strategy', 'Craft persuasive digital stories, audience-first content plans, engaging video scripts, and confident presentations across platforms.', 'All Levels', 1, 'Story Arcs, Video Scripting, Audience Strategy, Persuasive Speaking', 1)
+ON DUPLICATE KEY UPDATE
+    `name` = VALUES(`name`),
+    `description` = VALUES(`description`),
+    `difficulty` = VALUES(`difficulty`),
+    `is_trending` = VALUES(`is_trending`),
+    `included_skills` = VALUES(`included_skills`);
+
+-- ----------------------------------------------------------------------------
 -- 3. SEED ASSESSMENT QUESTIONS (1-5 Scale)
 -- ----------------------------------------------------------------------------
 INSERT INTO `assessment_questions` (`id`, `category_id`, `skill_id`, `question_text`, `option_1`, `option_2`, `option_3`, `option_4`, `option_5`) VALUES
@@ -127,8 +144,38 @@ INSERT INTO `milestone_templates` (`id`, `skill_id`, `sequence_no`, `title`, `go
 (1, 1, 1, 'Python Basics & Syntax', 'Master fundamental syntax, variables, print output, and data types.', 'Learn environment setup, Python variables, integers, strings, floats, and basic arithmetic operators.'),
 (2, 1, 2, 'Control Flow & Loops', 'Gain ability to write branching decision logic and repetitive automated loops.', 'Master if-elif-else conditionals, boolean logic, for-loops, while-loops, break, and continue statements.'),
 (3, 1, 3, 'Functions & Modular Code', 'Build reusable modular code with clean functions, parameters, and return values.', 'Define custom functions with def, handle positional and keyword arguments, understand variable scope, and import standard modules.'),
-(4, 1, 4, 'Data Structures & Error Handling', 'Work proficiently with lists, tuples, dictionaries, sets, and handle runtime exceptions.', 'Master Python collections, indexing, slicing, dictionary lookups, list comprehensions, and try-except error management.')
-ON DUPLICATE KEY UPDATE `title` = VALUES(`title`);
+(4, 1, 4, 'Data Structures & Error Handling', 'Work proficiently with lists, tuples, dictionaries, sets, and handle runtime exceptions.', 'Master Python collections, indexing, slicing, dictionary lookups, list comprehensions, and try-except error management.'),
+
+-- Skill 51: AI & Machine Learning (Stage 1 starts with Python for AI)
+(5, 51, 1, 'Python Foundations for AI & Data', 'Build essential Python programming basics tailored for data science and AI workflows.', 'Learn Python syntax, variables, loops, functions, and libraries setup needed before training machine learning models.'),
+(6, 51, 2, 'Data Analysis with NumPy & Pandas', 'Clean, transform, and analyze real-world datasets using arrays and DataFrames.', 'Master NumPy array math, Pandas CSV reading, filtering, grouping, handling missing values, and quick exploratory analysis.'),
+(7, 51, 3, 'Machine Learning with Scikit-Learn', 'Train, evaluate, and compare classic supervised and unsupervised ML models.', 'Understand train-test splits, regression, classification, decision trees, accuracy metrics, and overfitting prevention.'),
+(8, 51, 4, 'Neural Networks & AI Capstone', 'Grasp how neural networks learn and complete an end-to-end AI project.', 'Explore neurons, gradient descent, backpropagation intuition, model evaluation, and build a portfolio-ready ML capstone.'),
+
+-- Skill 52: Prompt Engineering & AI Workflows
+(9, 52, 1, 'How LLMs Work & Prompt Basics', 'Understand large language model fundamentals and write clear baseline prompts.', 'Learn tokens, context windows, hallucinations, and clear instruction framing for reliable AI responses.'),
+(10, 52, 2, 'Structured Prompt Frameworks', 'Apply repeatable prompt patterns for consistent, high-quality outputs.', 'Practice role prompting, delimiters, few-shot examples, output formatting (JSON/tables), and iterative refinement.'),
+(11, 52, 3, 'Advanced Reasoning & Evaluation', 'Guide AI models through multi-step tasks and critically verify answers.', 'Master chain-of-thought prompting, decomposition, edge-case checks, fact verification, and prompt testing workflows.'),
+(12, 52, 4, 'AI Productivity & Workflow Capstone', 'Automate real study, writing, coding, and research workflows responsibly.', 'Design a reusable prompt library and build a practical AI-assisted workflow tailored to your chosen career field.'),
+
+-- Skill 53: AI-Assisted UI/UX Prototyping
+(13, 53, 1, 'UX Foundations & Figma Setup', 'Learn core UI/UX principles and navigate the Figma design workspace.', 'Understand visual hierarchy, contrast, usability basics, frames, shapes, alignment grids, and essential shortcuts.'),
+(14, 53, 2, 'Wireframing & Layout Workflows', 'Translate user problems into clear wireframes and responsive layouts.', 'Build low-to-high-fidelity wireframes, user flows, responsive grids, and structured page mockups efficiently.'),
+(15, 53, 3, 'Design Systems & Reusable UI', 'Create scalable component libraries with consistent colors and typography.', 'Organize color styles, text scales, reusable components, variants, and collaborative design system standards.'),
+(16, 53, 4, 'Interactive Prototyping & Handoff', 'Build clickable prototypes and prepare clean specs for development.', 'Connect screens with interactive transitions, test usability flows, polish portfolio screens, and prepare developer handoff.'),
+
+-- Skill 54: Business Intelligence & Power BI
+(17, 54, 1, 'Power BI Basics & Data Loading', 'Set up Power BI Desktop and connect spreadsheets and business datasets.', 'Explore the Power BI interface, import Excel/CSV data, understand reports vs. dashboards, and build starter visuals.'),
+(18, 54, 2, 'Data Cleaning & Data Modeling', 'Transform messy raw tables into clean, connected star-schema models.', 'Use Power Query to filter, split, merge, and fix data types, then create clean table relationships.'),
+(19, 54, 3, 'DAX Formulas & Key Metrics', 'Calculate meaningful KPIs and business measures using DAX expressions.', 'Understand calculated columns vs. measures, core aggregations, filter context, and dynamic business metrics.'),
+(20, 54, 4, 'Executive Dashboards & Capstone', 'Design interactive, decision-ready dashboards and present data insights.', 'Combine slicers, KPI cards, drill-through visuals, and clean layout hierarchy in an end-to-end BI project.'),
+
+-- Skill 55: Digital Storytelling & Content Strategy
+(21, 55, 1, 'Storytelling Foundations & Audience', 'Understand why stories hold attention and define a clear target audience.', 'Learn story hooks, emotional resonance, core message clarity, and framing ideas around real audience needs.'),
+(22, 55, 2, 'Content Strategy & Scripting', 'Plan structured content ideas and write clear, engaging scripts.', 'Develop content pillars, simple problem-solution arcs, retention-focused intros, and conversational scripts.'),
+(23, 55, 3, 'Delivery, Voice & Visual Impact', 'Present stories clearly through confident speaking and clean visuals.', 'Improve vocal pacing, body language, slide simplicity, and visual cues so audiences stay engaged throughout.'),
+(24, 55, 4, 'Persuasive Campaigns & Portfolio', 'Synthesize strategy and storytelling into a cohesive presentation or pitch.', 'Deliver a compelling end-to-end talk, pitch deck, or content series ready for interviews, clients, or online portfolios.')
+ON DUPLICATE KEY UPDATE `title` = VALUES(`title`), `goal` = VALUES(`goal`), `description` = VALUES(`description`);
 
 -- ----------------------------------------------------------------------------
 -- 5. SEED MILESTONE QUIZ QUESTIONS (For Python Milestones)

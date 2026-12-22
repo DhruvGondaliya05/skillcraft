@@ -8,12 +8,47 @@
  * ZERO access to individual user passwords, profiles, or private answers.
  */
 require_once 'includes/auth.php';
+require_once 'includes/trending.php';
+require_once 'includes/gemini.php';
 
 // Enforce Administrator access only
 requireAdmin();
 
 $pageTitle = "Admin Analytics";
 $pdo = getDbConnection();
+ensureTrendingSetup($pdo);
+
+// Handle Human-in-the-Loop Trending Skills actions (Admin-only, global catalog flags)
+$trendNotice = null;
+$aiTrendResult = null;
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = $_POST['admin_action'] ?? '';
+
+    if ($action === 'toggle_trending') {
+        $targetSkillId = (int)($_POST['skill_id'] ?? 0);
+        $newStatus = !empty($_POST['new_status']);
+        if ($targetSkillId > 0 && setSkillTrendingStatus($pdo, $targetSkillId, $newStatus)) {
+            $trendNotice = $newStatus
+                ? 'Skill added to the Trending Spotlight successfully.'
+                : 'Skill removed from the Trending Spotlight.';
+        }
+    } elseif ($action === 'suggest_trends') {
+        $names = [];
+        try {
+            $names = $pdo->query("SELECT name FROM skills WHERE is_active = 1 ORDER BY name ASC")->fetchAll(PDO::FETCH_COLUMN);
+        } catch (PDOException $e) {}
+        $aiTrendResult = getAiTrendSuggestions($names);
+    }
+}
+
+$allCatalogSkills = getAllSkillsForAdmin($pdo);
+$activeTrendingCount = 0;
+foreach ($allCatalogSkills as $sk) {
+    if (!empty($sk['is_trending'])) {
+        $activeTrendingCount++;
+    }
+}
 
 // 1. Platform Summary Metrics
 $totalLearners = 0;
@@ -240,7 +275,7 @@ require_once 'includes/header.php';
     </div>
 
     <!-- Aggregated Table: Popular Skills Summary -->
-    <div class="card card-majestic p-4">
+    <div class="card card-majestic p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h5 class="fw-bold mb-0"><i class="fa-solid fa-list-ol text-warning me-2"></i> Skill Track Adoption Summary</h5>
@@ -300,6 +335,106 @@ require_once 'includes/header.php';
                             </td>
                         </tr>
                     <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Human-in-the-Loop Trending Skills Manager (Admin Controlled) -->
+    <div id="trending-manager" class="card card-majestic p-4 mt-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="fa-solid fa-fire text-warning me-2"></i> Manage Trending Career Skills
+                    <span class="badge bg-warning text-dark rounded-pill ms-2"><?php echo $activeTrendingCount; ?> Active</span>
+                </h5>
+                <p class="text-muted small mb-0">
+                    Manually promote or remove skills from the Trending Spotlight (Human-in-the-Loop — zero unverified auto-overwrites).
+                </p>
+            </div>
+            <form method="POST" action="admin.php#trending-manager">
+                <input type="hidden" name="admin_action" value="suggest_trends">
+                <button type="submit" class="btn btn-primary-custom btn-sm rounded-pill px-3 text-nowrap">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Suggest Trends with AI
+                </button>
+            </form>
+        </div>
+
+        <?php if ($trendNotice): ?>
+            <div class="alert alert-success py-2 px-3 small mb-3">
+                <i class="fa-solid fa-circle-check me-1"></i> <?php echo htmlspecialchars($trendNotice); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($aiTrendResult): ?>
+            <div class="p-3 rounded-4 mb-4 border" style="background: var(--bg-color); border-color: var(--border-color);">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <strong class="small text-primary">
+                        <i class="fa-solid fa-robot me-1"></i> Read-Only AI Trend Suggestions (Review Before Updating Catalog)
+                    </strong>
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                        <?php echo ($aiTrendResult['source'] === 'ai_generated') ? 'Live Gemini AI' : 'Curated Fallback'; ?>
+                    </span>
+                </div>
+                <div class="row g-2">
+                    <?php foreach ($aiTrendResult['suggestions'] as $sug): ?>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="p-2 px-3 rounded-3 border h-100 small" style="background: var(--card-bg); border-color: var(--border-color) !important;">
+                                <strong class="d-block"><?php echo htmlspecialchars($sug['skill']); ?></strong>
+                                <span class="badge bg-primary-subtle text-primary mb-1"><?php echo htmlspecialchars($sug['category']); ?></span>
+                                <div class="text-muted" style="font-size: 0.76rem;"><strong>Includes:</strong> <?php echo htmlspecialchars($sug['included']); ?></div>
+                                <div class="text-muted mt-1" style="font-size: 0.74rem;"><?php echo htmlspecialchars($sug['reason']); ?></div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="sticky-top">
+                    <tr class="table-light">
+                        <th>Skill</th>
+                        <th>Category</th>
+                        <th>Included Sub-Skills</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($allCatalogSkills as $sk): 
+                        $isOn = !empty($sk['is_trending']);
+                    ?>
+                        <tr>
+                            <td><strong><?php echo htmlspecialchars($sk['name']); ?></strong></td>
+                            <td>
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">
+                                    <?php echo htmlspecialchars($sk['category_name']); ?>
+                                </span>
+                            </td>
+                            <td class="text-muted">
+                                <?php echo !empty($sk['included_skills']) ? htmlspecialchars($sk['included_skills']) : '—'; ?>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($isOn): ?>
+                                    <span class="badge bg-warning text-dark rounded-pill"><i class="fa-solid fa-fire me-1"></i> Trending</span>
+                                <?php else: ?>
+                                    <span class="badge bg-light text-muted border rounded-pill">Standard</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-end">
+                                <form method="POST" action="admin.php#trending-manager" class="d-inline">
+                                    <input type="hidden" name="admin_action" value="toggle_trending">
+                                    <input type="hidden" name="skill_id" value="<?php echo (int)$sk['id']; ?>">
+                                    <input type="hidden" name="new_status" value="<?php echo $isOn ? '0' : '1'; ?>">
+                                    <button type="submit" class="btn btn-sm <?php echo $isOn ? 'btn-outline-danger' : 'btn-outline-primary'; ?> rounded-pill px-3">
+                                        <?php echo $isOn ? 'Remove' : 'Mark Trending'; ?>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>

@@ -7,13 +7,18 @@
  * with instant client-side search, category filtering, and proficiency level selection.
  */
 require_once 'includes/auth.php';
+require_once 'includes/trending.php';
 requireLogin();
 
 $pdo = getDbConnection();
 $userId = (int)$_SESSION['user_id'];
+$initialFilter = (isset($_GET['filter']) && $_GET['filter'] === 'trending') ? 'trending' : 'all';
+$trendingCount = 0;
 
 // Check if user already has an active skill journey
 try {
+    ensureTrendingSetup($pdo);
+
     $activeStmt = $pdo->prepare("
         SELECT j.id, s.name AS skill_name 
         FROM user_skill_journeys j 
@@ -32,15 +37,21 @@ try {
     // Fetch all categories
     $categories = $pdo->query("SELECT * FROM skill_categories ORDER BY id ASC")->fetchAll();
 
-    // Fetch all skills
+    // Fetch all skills (trending skills listed first)
     $skillStmt = $pdo->query("
         SELECT s.*, c.name AS category_name, c.icon AS category_icon
         FROM skills s
         JOIN skill_categories c ON s.category_id = c.id
         WHERE s.is_active = 1
-        ORDER BY c.id ASC, s.name ASC
+        ORDER BY s.is_trending DESC, c.id ASC, s.name ASC
     ");
     $skills = $skillStmt->fetchAll();
+
+    foreach ($skills as $s) {
+        if (!empty($s['is_trending'])) {
+            $trendingCount++;
+        }
+    }
 
 } catch (PDOException $e) {
     $categories = [];
@@ -57,7 +68,7 @@ require_once 'includes/header.php';
         <span class="badge badge-status badge-current mb-2">Direct Selection Catalog</span>
         <h2 class="fw-bold">Explore Our Complete Skill Catalog</h2>
         <p class="text-muted max-w-700 mx-auto">
-            Browse all 22+ industry-accredited skills across 5 core domains. Select any skill track directly to begin your personalized learning roadmap.
+            Browse all <?php echo count($skills); ?> curated skills across <?php echo count($categories); ?> core domains, including trending cross-domain career tracks.
         </p>
     </div>
 
@@ -75,9 +86,14 @@ require_once 'includes/header.php';
 
     <!-- Category Filter Pills -->
     <div class="category-filter-pills-tray d-flex justify-content-center flex-wrap gap-2 mb-4">
-        <button class="btn btn-sm btn-primary-custom category-filter-btn active" data-category="all" onclick="filterByCategory('all', this)">
+        <button class="btn btn-sm <?php echo $initialFilter === 'all' ? 'btn-primary-custom active' : 'btn-outline-custom'; ?> category-filter-btn" data-category="all" onclick="filterByCategory('all', this)">
             All Skills (<?php echo count($skills); ?>)
         </button>
+        <?php if ($trendingCount > 0): ?>
+            <button class="btn btn-sm <?php echo $initialFilter === 'trending' ? 'btn-primary-custom active' : 'btn-outline-custom'; ?> category-filter-btn" data-category="trending" onclick="filterByCategory('trending', this)">
+                <i class="fa-solid fa-fire text-warning me-1"></i> Trending (<?php echo $trendingCount; ?>)
+            </button>
+        <?php endif; ?>
         <?php foreach ($categories as $cat): ?>
             <button class="btn btn-sm btn-outline-custom category-filter-btn" data-category="<?php echo (int)$cat['id']; ?>" onclick="filterByCategory(<?php echo (int)$cat['id']; ?>, this)">
                 <i class="fa-solid <?php echo htmlspecialchars($cat['icon']); ?> me-1"></i> <?php echo htmlspecialchars($cat['name']); ?>
@@ -87,25 +103,44 @@ require_once 'includes/header.php';
 
     <!-- Skill Grid -->
     <div class="row g-4" id="skillGrid">
-        <?php foreach ($skills as $skill): ?>
+        <?php foreach ($skills as $skill): 
+            $isTrending = !empty($skill['is_trending']);
+        ?>
             <div class="col-md-6 col-lg-4 skill-card-col" 
                  data-skill-name="<?php echo strtolower(htmlspecialchars($skill['name'])); ?>"
                  data-category-id="<?php echo (int)$skill['category_id']; ?>"
-                 data-skill-desc="<?php echo strtolower(htmlspecialchars($skill['description'])); ?>">
-                <div class="card card-custom h-100 p-4 d-flex flex-column shadow-sm">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                 data-trending="<?php echo $isTrending ? '1' : '0'; ?>"
+                 data-skill-desc="<?php echo strtolower(htmlspecialchars($skill['description'] . ' ' . ($skill['included_skills'] ?? ''))); ?>">
+                <div class="card card-custom h-100 p-4 d-flex flex-column shadow-sm <?php echo $isTrending ? 'border-top border-4 border-warning' : ''; ?>">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
                         <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
                             <i class="fa-solid <?php echo htmlspecialchars($skill['category_icon']); ?> me-1"></i> <?php echo htmlspecialchars($skill['category_name']); ?>
                         </span>
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis">
-                            <?php echo htmlspecialchars($skill['difficulty']); ?>
-                        </span>
+                        <div class="d-flex gap-1 align-items-center">
+                            <?php if ($isTrending): ?>
+                                <span class="badge bg-warning text-dark rounded-pill">
+                                    <i class="fa-solid fa-fire me-1"></i> Trending
+                                </span>
+                            <?php endif; ?>
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                <?php echo htmlspecialchars($skill['difficulty']); ?>
+                            </span>
+                        </div>
                     </div>
 
                     <h4 class="fw-bold mb-2"><?php echo htmlspecialchars($skill['name']); ?></h4>
-                    <p class="text-muted small mb-4">
+                    <p class="text-muted small mb-3">
                         <?php echo htmlspecialchars($skill['description']); ?>
                     </p>
+
+                    <?php if (!empty($skill['included_skills'])): ?>
+                        <div class="p-2 px-3 rounded-3 mb-3 mt-auto small" style="background: var(--bg-color); border: 1px solid var(--border-color);">
+                            <strong class="text-primary d-block" style="font-size: 0.7rem;">
+                                <i class="fa-solid fa-layer-group me-1"></i> INCLUDED INSIDE
+                            </strong>
+                            <span class="text-muted" style="font-size: 0.78rem;"><?php echo htmlspecialchars($skill['included_skills']); ?></span>
+                        </div>
+                    <?php endif; ?>
 
                     <button type="button" class="btn btn-primary-custom w-100 mt-auto py-2"
                             onclick="openProficiencyModal(<?php echo (int)$skill['id']; ?>, '<?php echo htmlspecialchars(addslashes($skill['name'])); ?>')">
@@ -190,7 +225,7 @@ require_once 'includes/header.php';
 </div>
 
 <script>
-let activeCategoryFilter = 'all';
+let activeCategoryFilter = '<?php echo $initialFilter; ?>';
 
 function openProficiencyModal(skillId, skillName) {
     document.getElementById('modalSkillId').value = skillId;
@@ -224,8 +259,13 @@ function filterSkillCatalog() {
         const name = card.getAttribute('data-skill-name');
         const desc = card.getAttribute('data-skill-desc');
         const catId = card.getAttribute('data-category-id');
+        const isTrending = card.getAttribute('data-trending') === '1';
 
-        const matchesCategory = (activeCategoryFilter === 'all' || catId === activeCategoryFilter);
+        const matchesCategory = (
+            activeCategoryFilter === 'all' ||
+            (activeCategoryFilter === 'trending' && isTrending) ||
+            catId === activeCategoryFilter
+        );
         const matchesQuery = (query === '' || name.includes(query) || desc.includes(query));
 
         if (matchesCategory && matchesQuery) {
@@ -256,6 +296,9 @@ function resetFilters() {
         filterByCategory('all', allBtn);
     }
 }
+
+// Apply initial URL filter (e.g. manual-select.php?filter=trending)
+document.addEventListener('DOMContentLoaded', filterSkillCatalog);
 </script>
 
 <?php require_once 'includes/footer.php'; ?>

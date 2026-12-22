@@ -32,9 +32,13 @@ if ($skillId <= 0) {
 }
 
 try {
+    // Ensure trending columns (`included_skills`) exist safely
+    require_once 'includes/trending.php';
+    ensureTrendingSetup($pdo);
+
     // 1. Verify that the skill exists and retrieve category context
     $skillStmt = $pdo->prepare("
-        SELECT s.id, s.name, c.name AS category_name 
+        SELECT s.id, s.name, s.included_skills, c.name AS category_name 
         FROM skills s 
         JOIN skill_categories c ON s.category_id = c.id 
         WHERE s.id = :sid AND s.is_active = 1 
@@ -81,7 +85,7 @@ try {
 
     // 4. Generate and persist individualized 4-milestone roadmap (Phase 4 Gemini Integration)
     require_once 'includes/gemini.php';
-    $roadmapData = generateAiRoadmap($skill['name'], $skill['category_name'], $currentLevel, $skillId, $pdo);
+    $roadmapData = generateAiRoadmap($skill['name'], $skill['category_name'], $currentLevel, $skillId, $pdo, $skill['included_skills'] ?? '');
     $saveResult = saveRoadmapToDatabase($pdo, $journeyId, $roadmapData, $skillId);
 
     // 5. Log initial momentum activity
